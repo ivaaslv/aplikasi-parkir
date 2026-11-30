@@ -17,7 +17,7 @@ import {
   X,
   Car,
 } from 'lucide-vue-next'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const SIDEBAR_SCROLL_KEY = 'parkflow_sidebar_scroll_top'
@@ -37,6 +37,7 @@ const router = useRouter()
 
 const navRef = ref(null)
 const lockedToast = ref('')
+const showLogoutConfirm = ref(false)
 let toastTimer = null
 
 const normalizedRole = computed(() =>
@@ -153,6 +154,26 @@ const handleNavigate = (item) => {
   }
 }
 
+const openLogoutModal = () => {
+  showLogoutConfirm.value = true
+}
+
+const closeLogoutModal = () => {
+  showLogoutConfirm.value = false
+}
+
+const confirmLogout = () => {
+  showLogoutConfirm.value = false
+  emit('close-mobile')
+  emit('logout')
+}
+
+const handleKeyDown = (event) => {
+  if (event.key === 'Escape' && showLogoutConfirm.value) {
+    closeLogoutModal()
+  }
+}
+
 watch(
   () => [route.path, props.collapsed],
   () => {
@@ -162,6 +183,12 @@ watch(
 
 onMounted(() => {
   restoreSidebarScroll()
+  window.addEventListener('keydown', handleKeyDown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleKeyDown)
+  clearTimeout(toastTimer)
 })
 </script>
 
@@ -350,15 +377,79 @@ onMounted(() => {
         <button
           v-if="!collapsed"
           type="button"
-          @click="emit('logout')"
+          @click="openLogoutModal"
           title="Keluar"
-          class="shrink-0 rounded-xl p-1.5 text-[#64748B] transition-colors hover:bg-white hover:text-rose-600"
+          class="shrink-0 cursor-pointer rounded-xl p-1.5 text-[#64748B] transition-colors hover:bg-white hover:text-rose-600"
         >
           <LogOut :size="14" />
         </button>
       </div>
     </div>
   </aside>
+
+  <!-- Modal Konfirmasi Logout -->
+  <Teleport to="body">
+    <Transition
+      enter-active-class="transition-opacity duration-200"
+      enter-from-class="opacity-0"
+      leave-active-class="transition-opacity duration-150"
+      leave-to-class="opacity-0"
+    >
+      <div
+        v-if="showLogoutConfirm"
+        class="fixed inset-0 z-70 flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="logout-modal-title"
+      >
+        <div
+          @click="closeLogoutModal"
+          class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+        />
+
+        <div class="relative z-10 w-full max-w-sm rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-xl">
+          <div class="flex items-start justify-between gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+              <LogOut :size="18" />
+            </span>
+            <button
+              type="button"
+              @click="closeLogoutModal"
+              aria-label="Tutup modal"
+              class="cursor-pointer rounded-xl border border-[#E2E8F0] p-1.5 text-[#64748B] transition-colors hover:border-rose-200 hover:text-rose-600"
+            >
+              <X :size="14" />
+            </button>
+          </div>
+
+          <h3 id="logout-modal-title" class="mt-4 text-base font-extrabold text-[#0F172A]">
+            Keluar dari Sesi?
+          </h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#64748B]">
+            Kamu akan keluar dari akun <strong class="text-[#0F172A]">{{ displayName }}</strong>
+            (<span class="font-semibold text-olive">{{ roleLabel }}</span>). Pastikan pekerjaan atau transaksi aktifmu sudah tersimpan.
+          </p>
+
+          <div class="mt-6 flex items-center justify-end gap-2.5">
+            <button
+              type="button"
+              @click="closeLogoutModal"
+              class="cursor-pointer rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#475569] transition-colors hover:bg-slate-50"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              @click="confirmLogout"
+              class="cursor-pointer rounded-full bg-rose-600 px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-rose-700"
+            >
+              Ya, Keluar
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
 
 <style scoped>

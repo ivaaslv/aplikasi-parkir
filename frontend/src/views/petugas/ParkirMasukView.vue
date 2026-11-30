@@ -494,7 +494,7 @@ onBeforeUnmount(() => {
           class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-[10.5px] font-bold text-[#334155] hover:border-olive hover:text-olive"
         >
           <RefreshCw :size="12" :class="isLoadingData ? 'animate-spin' : ''" />
-          <span>Sync</span>
+          <span>{{ isLoadingData ? 'Memuat...' : 'Refresh' }}</span>
         </button>
       </div>
     </div>

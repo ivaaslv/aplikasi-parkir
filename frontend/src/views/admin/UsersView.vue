@@ -10,6 +10,8 @@ import {
   Pencil,
   Trash2,
   X,
+  Eye,
+  EyeOff,
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
@@ -45,6 +47,8 @@ const currentPage = ref(1)
 const isModalOpen = ref(false)
 const editingUserId = ref(null)
 const formError = ref('')
+const showPassword = ref(false)
+const showPasswordConfirmation = ref(false)
 
 // State Modal Konfirmasi Hapus
 const userToDelete = ref(null)
@@ -61,6 +65,7 @@ const form = reactive({
   nama_lengkap: '',
   username: '',
   password: '',
+  password_confirmation: '',
   role: 'petugas',
   status_aktif: true,
 })
@@ -292,13 +297,20 @@ const formatDateTime = (val) => {
   }).format(d)
 }
 
+const resetPasswordVisibility = () => {
+  showPassword.value = false
+  showPasswordConfirmation.value = false
+}
+
 // Buka Modal Tambah
 const openCreateModal = () => {
   editingUserId.value = null
   formError.value = ''
+  resetPasswordVisibility()
   form.nama_lengkap = ''
   form.username = ''
   form.password = ''
+  form.password_confirmation = ''
   form.role = 'petugas'
   form.status_aktif = true
   isModalOpen.value = true
@@ -308,9 +320,11 @@ const openCreateModal = () => {
 const openEditModal = (user) => {
   editingUserId.value = user.id_user ?? user.id
   formError.value = ''
+  resetPasswordVisibility()
   form.nama_lengkap = user.nama_lengkap || ''
   form.username = user.username || ''
   form.password = ''
+  form.password_confirmation = ''
   form.role = String(user.role || 'petugas').toLowerCase()
   form.status_aktif = Number(user.status_aktif) === 1 || user.status_aktif === true
   isModalOpen.value = true
@@ -319,6 +333,7 @@ const openEditModal = (user) => {
 const closeModal = () => {
   if (isSubmitting.value) return
   isModalOpen.value = false
+  resetPasswordVisibility()
   formError.value = ''
 }
 
@@ -336,6 +351,21 @@ const submitUserForm = async () => {
     return
   }
 
+  if (form.password || form.password_confirmation) {
+    if (!form.password.trim()) {
+      formError.value = 'Kata sandi wajib diisi jika ingin mengganti password.'
+      return
+    }
+    if (!form.password_confirmation.trim()) {
+      formError.value = 'Konfirmasi kata sandi wajib diisi.'
+      return
+    }
+    if (form.password !== form.password_confirmation) {
+      formError.value = 'Konfirmasi kata sandi tidak cocok dengan kata sandi.'
+      return
+    }
+  }
+
   isSubmitting.value = true
 
   try {
@@ -348,6 +378,7 @@ const submitUserForm = async () => {
       }
       if (form.password.trim()) {
         payload.password = form.password.trim()
+        payload.password_confirmation = form.password_confirmation.trim()
       }
 
       await api.put(`/admin/users/${editingUserId.value}`, payload)
@@ -357,6 +388,7 @@ const submitUserForm = async () => {
         nama_lengkap: form.nama_lengkap.trim(),
         username: form.username.trim(),
         password: form.password.trim(),
+        password_confirmation: form.password_confirmation.trim(),
         role: form.role,
         status_aktif: form.status_aktif ? 1 : 0,
       })
@@ -364,6 +396,7 @@ const submitUserForm = async () => {
     }
 
     isModalOpen.value = false
+    resetPasswordVisibility()
     await fetchUsers()
   } catch (err) {
     const resData = err?.response?.data
@@ -812,21 +845,72 @@ const handleDeleteUser = async () => {
               </div>
             </div>
 
-            <div>
-              <label class="mb-1.5 block text-[10px] font-bold tracking-wider text-[#475569]">
-                {{ editingUserId ? 'KATA SANDI BARU (OPSIONAL)' : 'KATA SANDI AWAL' }}
-              </label>
-              <input
-                v-model="form.password"
-                type="password"
-                :required="!editingUserId"
-                :placeholder="
-                  editingUserId
-                    ? 'Kosongkan jika tidak ingin mengganti password'
-                    : 'Masukkan kata sandi awal'
-                "
-                class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none"
-              />
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label class="mb-1.5 block text-[10px] font-bold tracking-wider text-[#475569]">
+                  {{ editingUserId ? 'KATA SANDI BARU (OPSIONAL)' : 'KATA SANDI AWAL' }}
+                </label>
+                <div class="relative">
+                  <input
+                    v-model="form.password"
+                    :type="showPassword ? 'text' : 'password'"
+                    :required="!editingUserId"
+                    :placeholder="
+                      editingUserId
+                        ? 'Kosongkan jika tidak diganti'
+                        : 'Masukkan kata sandi'
+                    "
+                    class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 pl-3.5 pr-10 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    @click="showPassword = !showPassword"
+                    :title="showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
+                    :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-1 text-[#64748B] transition-colors hover:bg-slate-200/60 hover:text-[#0F172A]"
+                  >
+                    <EyeOff v-if="showPassword" :size="15" />
+                    <Eye v-else :size="15" />
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="mb-1.5 block text-[10px] font-bold tracking-wider text-[#475569]">
+                  KONFIRMASI KATA SANDI
+                </label>
+                <div class="relative">
+                  <input
+                    v-model="form.password_confirmation"
+                    :type="showPasswordConfirmation ? 'text' : 'password'"
+                    :required="!editingUserId || Boolean(form.password)"
+                    :placeholder="
+                      editingUserId
+                        ? 'Ulangi kata sandi baru'
+                        : 'Ulangi kata sandi'
+                    "
+                    class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 pl-3.5 pr-10 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    @click="showPasswordConfirmation = !showPasswordConfirmation"
+                    :title="
+                      showPasswordConfirmation
+                        ? 'Sembunyikan konfirmasi kata sandi'
+                        : 'Lihat konfirmasi kata sandi'
+                    "
+                    :aria-label="
+                      showPasswordConfirmation
+                        ? 'Sembunyikan konfirmasi kata sandi'
+                        : 'Lihat konfirmasi kata sandi'
+                    "
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-1 text-[#64748B] transition-colors hover:bg-slate-200/60 hover:text-[#0F172A]"
+                  >
+                    <EyeOff v-if="showPasswordConfirmation" :size="15" />
+                    <Eye v-else :size="15" />
+                  </button>
+                </div>
+              </div>
             </div>
 
             <!-- Toggle Status Aktif -->
