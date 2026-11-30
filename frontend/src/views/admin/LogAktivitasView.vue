@@ -358,7 +358,7 @@ const handleBulkDelete = async () => {
         class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs font-semibold text-[#334155] transition-colors hover:border-olive hover:bg-[#F4F8EA] hover:text-olive disabled:opacity-50"
       >
         <RotateCcw :size="14" :class="isLoading ? 'animate-spin' : ''" />
-        <span>{{ isLoading ? 'Memuat...' : 'Muat Ulang Log' }}</span>
+        <span>{{ isLoading ? 'Memuat...' : 'Refresh' }}</span>
       </button>
     </motion.div>
 

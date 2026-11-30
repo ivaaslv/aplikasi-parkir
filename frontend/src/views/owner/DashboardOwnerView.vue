@@ -382,10 +382,10 @@ onMounted(async () => {
           type="button"
           @click="fetchOwnerReport"
           :disabled="isLoading"
-          title="Muat ulang laporan"
-          class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#334155] transition-all duration-200 hover:border-olive hover:text-olive active:scale-95"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-[11px] font-bold text-[#334155] transition-all duration-200 hover:border-olive hover:bg-[#F4F8EA] hover:text-olive active:scale-95 disabled:opacity-60"
         >
-          <RefreshCw :size="14" :class="isLoading ? 'animate-spin text-olive' : ''" />
+          <RefreshCw :size="12" :class="isLoading ? 'animate-spin' : ''" />
+          <span>{{ isLoading ? 'Memuat...' : 'Refresh' }}</span>
         </button>
       </div>
     </div>

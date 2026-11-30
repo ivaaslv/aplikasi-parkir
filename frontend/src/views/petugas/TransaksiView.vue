@@ -467,30 +467,12 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="flex items-center gap-2.5">
-          <button
-            type="button"
-            @click="autoSyncEnabled = !autoSyncEnabled"
-            :class="[
-              'inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[11px] font-bold transition-all duration-200 active:scale-95',
-              autoSyncEnabled
-                ? 'border-[#DCE8BE] bg-[#F3F8E4] text-[#3E4E14]'
-                : 'border-[#E2E8F0] bg-white text-[#64748B]',
-            ]"
-          >
-            <span
-              :class="[
-                'h-2 w-2 rounded-full transition-transform duration-300',
-                autoSyncEnabled ? 'scale-110 animate-pulse bg-[#5A920A]' : 'bg-slate-400',
-              ]"
-            />
-            <span>{{ autoSyncEnabled ? 'Auto-Sync: Aktif' : 'Auto-Sync: Off' }}</span>
-          </button>
-
+          
            <button
           type="button"
           @click="fetchTransactions"
           :disabled="isLoading"
-          class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-[10.5px] font-bold text-[#334155] hover:border-olive hover:text-olive"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-[11px] font-bold text-[#334155] transition-all duration-200 hover:border-olive hover:bg-[#F4F8EA] hover:text-olive active:scale-95 disabled:opacity-60"
         >
           <RefreshCw :size="12" :class="isLoading ? 'animate-spin' : ''" />
           <span>{{ isLoading ? 'Memuat...' : 'Refresh' }}</span>
