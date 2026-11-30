@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LandingView from '../views/LandingView.vue'
 import LoginView from '../views/LoginView.vue'
+import { clearAuthStorage } from '../services/api'
 
 export const roleHomeMap = {
   admin: '/admin/dashboard',
@@ -9,8 +10,9 @@ export const roleHomeMap = {
 }
 
 export function getAuthUser() {
-  const token = localStorage.getItem('token')
-  const userRaw = localStorage.getItem('user')
+  const token = sessionStorage.getItem('token') || localStorage.getItem('token')
+  const userRaw = sessionStorage.getItem('user') || localStorage.getItem('user')
+
   if (!token || !userRaw || userRaw === 'undefined') {
     return { token: null, user: null, role: null }
   }
@@ -18,8 +20,7 @@ export function getAuthUser() {
     const user = JSON.parse(userRaw)
     return { token, user, role: user?.role || null }
   } catch {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
+    clearAuthStorage()
     return { token: null, user: null, role: null }
   }
 }
@@ -73,7 +74,6 @@ const routes = [
     component: () => import('../views/admin/LogAktivitasView.vue'),
     meta: { requiresAuth: true, role: 'admin', title: 'Log Activity — ParkFlow' },
   },
-  // Aktifkan saat view petugas & owner sudah dibuat:
   {
     path: '/petugas/dashboard',
     name: 'petugas-dashboard',

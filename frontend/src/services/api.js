@@ -8,8 +8,19 @@ const api = axios.create({
   },
 })
 
+export function getStoredToken() {
+  return sessionStorage.getItem('token') || localStorage.getItem('token') || null
+}
+
+export function clearAuthStorage() {
+  sessionStorage.removeItem('token')
+  sessionStorage.removeItem('user')
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
+}
+
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token')
+  const token = getStoredToken()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -20,8 +31,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
+      clearAuthStorage()
     }
     return Promise.reject(error)
   }

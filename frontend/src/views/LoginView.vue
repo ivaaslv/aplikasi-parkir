@@ -1,6 +1,5 @@
 <script setup>
 import {
-  Leaf,
   UserRound,
   Lock,
   Eye,
@@ -11,12 +10,16 @@ import {
   FileText,
   ArrowLeft,
   Car,
+  KeyRound,
+  X,
 } from 'lucide-vue-next'
-import { motion } from 'motion-v'
-import { ref } from 'vue'
+import { AnimatePresence, motion } from 'motion-v'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import api from '../services/api'
+import api, { clearAuthStorage } from '../services/api'
 import { roleHomeMap } from '../router'
+
+const REMEMBER_USERNAME_KEY = 'parkflow_remembered_username'
 
 const router = useRouter()
 const route = useRoute()
@@ -24,13 +27,14 @@ const route = useRoute()
 const username = ref('')
 const password = ref('')
 const showPassword = ref(false)
+const rememberMe = ref(false)
+const showForgotModal = ref(false)
 const selectedRole = ref('')
 const statusMessage = ref('')
 const errorMessage = ref('')
 const isSubmitting = ref(false)
 
-const parkingHeroPhoto =
-  '../src/assets/login-image.jpe'
+const parkingHeroPhoto = '../src/assets/login-image.jpe'
 
 const quickRoles = [
   { id: 'admin', label: 'Admin', sampleUser: 'admin', icon: UserRound },
@@ -38,11 +42,30 @@ const quickRoles = [
   { id: 'owner', label: 'Owner', sampleUser: 'owner', icon: FileText },
 ]
 
+const targetResetUsername = computed(() =>
+  username.value.trim() ? username.value.trim() : 'akun kamu'
+)
+
 const fillRole = (role) => {
   selectedRole.value = role.id
   username.value = role.sampleUser
   errorMessage.value = ''
   statusMessage.value = `Username "${role.sampleUser}" terisi. Masukkan kata sandi lalu klik Masuk ke Sistem.`
+}
+
+const openForgotModal = () => {
+  errorMessage.value = ''
+  showForgotModal.value = true
+}
+
+const closeForgotModal = () => {
+  showForgotModal.value = false
+}
+
+const handleKeyDown = (event) => {
+  if (event.key === 'Escape' && showForgotModal.value) {
+    closeForgotModal()
+  }
 }
 
 const handleSubmit = async () => {
@@ -56,9 +79,11 @@ const handleSubmit = async () => {
 
   isSubmitting.value = true
   try {
+    const cleanUsername = username.value.trim()
     const { data } = await api.post('/auth/login', {
-      username: username.value.trim(),
+      username: cleanUsername,
       password: password.value,
+      remember: rememberMe.value,
     })
 
     const token = data.access_token
@@ -69,8 +94,17 @@ const handleSubmit = async () => {
       return
     }
 
-    localStorage.setItem('token', token)
-    localStorage.setItem('user', JSON.stringify(user))
+    clearAuthStorage()
+
+    if (rememberMe.value) {
+      localStorage.setItem(REMEMBER_USERNAME_KEY, cleanUsername)
+      localStorage.setItem('token', token)
+      localStorage.setItem('user', JSON.stringify(user))
+    } else {
+      localStorage.removeItem(REMEMBER_USERNAME_KEY)
+      sessionStorage.setItem('token', token)
+      sessionStorage.setItem('user', JSON.stringify(user))
+    }
 
     statusMessage.value = data.message || 'Login berhasil, mengalihkan...'
 
@@ -88,6 +122,19 @@ const handleSubmit = async () => {
     isSubmitting.value = false
   }
 }
+
+onMounted(() => {
+  const savedUsername = localStorage.getItem(REMEMBER_USERNAME_KEY)
+  if (savedUsername) {
+    username.value = savedUsername
+    rememberMe.value = true
+  }
+  window.addEventListener('keydown', handleKeyDown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleKeyDown)
+})
 </script>
 
 <template>
@@ -97,7 +144,7 @@ const handleSubmit = async () => {
         <button
           type="button"
           @click="router.push('/')"
-          class="group inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#475569] transition-colors hover:border-olive hover:text-olive"
+          class="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#475569] transition-colors hover:border-olive hover:text-olive"
         >
           <ArrowLeft :size="14" class="transition-transform duration-200 ease-out group-hover:-translate-x-0.5" />
           <span>Kembali ke Beranda</span>
@@ -121,7 +168,6 @@ const handleSubmit = async () => {
               <div class="flex h-14 w-14 items-center justify-center rounded-full bg-[#D5EC96] text-2xl font-extrabold text-olive shadow-2xs">
                 <Car :size="32" />
               </div>
-             
             </div>
 
             <h1 class="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[26px]">
@@ -155,13 +201,13 @@ const handleSubmit = async () => {
                 <label for="password" class="block text-xs font-semibold text-[#334155]">
                   Kata Sandi
                 </label>
-                <a
-                  href="#lupa-sandi"
-                  @click.prevent="statusMessage = 'Hubungi Admin Sistem untuk reset kata sandi.'"
-                  class="text-[11px] font-semibold text-olive hover:underline"
+                <button
+                  type="button"
+                  @click="openForgotModal"
+                  class="cursor-pointer text-[11px] font-semibold text-olive hover:underline"
                 >
                   Lupa sandi?
-                </a>
+                </button>
               </div>
               <div class="relative flex items-center">
                 <Lock :size="16" class="pointer-events-none absolute left-4 text-[#94A3B8]" />
@@ -176,13 +222,27 @@ const handleSubmit = async () => {
                 <button
                   type="button"
                   @click="showPassword = !showPassword"
-                  class="absolute right-3.5 rounded-full p-1 text-[#64748B] transition-colors hover:text-olive"
+                  class="absolute right-3.5 cursor-pointer rounded-full p-1 text-[#64748B] transition-colors hover:text-olive"
                   aria-label="Tampilkan atau sembunyikan kata sandi"
                 >
                   <EyeOff v-if="showPassword" :size="16" />
                   <Eye v-else :size="16" />
                 </button>
               </div>
+            </div>
+
+            <div class="flex items-center justify-between px-1">
+              <label class="inline-flex cursor-pointer select-none items-center gap-2 text-xs text-[#475569]">
+                <input
+                  v-model="rememberMe"
+                  type="checkbox"
+                  class="h-4 w-4 cursor-pointer rounded border-[#CBD5E1] accent-[#50631D]"
+                />
+                <span>Remember me</span>
+              </label>
+              <span class="text-[10.5px] text-[#94A3B8]">
+                {{ rememberMe ? 'Sesi disimpan di browser' : 'Sesi berlaku selama tab aktif' }}
+              </span>
             </div>
 
             <div class="flex items-center gap-3 rounded-2xl border border-[#E2E8F0]/80 bg-[#F4F8EA]/70 px-3.5 py-2.5 text-[11px] leading-4 text-[#475569]">
@@ -196,7 +256,7 @@ const handleSubmit = async () => {
               :while-hover="{ y: -2, scale: 1.01 }"
               :while-press="{ scale: 0.98 }"
               :transition="{ type: 'spring', stiffness: 420, damping: 24 }"
-              class="group mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-olive px-6 py-3.5 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-olive-dark disabled:cursor-not-allowed disabled:opacity-60 will-change-transform"
+              class="group mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-olive px-6 py-3.5 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-olive-dark disabled:cursor-not-allowed disabled:opacity-60 will-change-transform"
             >
               <span>{{ isSubmitting ? 'Memproses...' : 'Masuk ke Sistem' }}</span>
               <ArrowRight :size="15" class="transition-transform duration-200 ease-out group-hover:translate-x-1" />
@@ -225,7 +285,7 @@ const handleSubmit = async () => {
                 :while-press="{ scale: 0.97 }"
                 :transition="{ type: 'spring', stiffness: 420, damping: 24 }"
                 :class="[
-                  'flex items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition-colors will-change-transform',
+                  'flex cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition-colors will-change-transform',
                   selectedRole === role.id
                     ? 'border-olive bg-[#D5EC96]/55 text-olive'
                     : 'border-[#E2E8F0] bg-[#FFFFFF] text-[#334155] hover:border-olive/50 hover:text-olive'
@@ -263,6 +323,72 @@ const handleSubmit = async () => {
         © 2026 ParkFlow Smart Parking Management
       </p>
     </div>
+
+    <!-- Modal Informasi Lupa Kata Sandi -->
+    <AnimatePresence>
+      <div
+        v-if="showForgotModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="forgot-password-title"
+      >
+        <motion.div
+          :initial="{ opacity: 0 }"
+          :animate="{ opacity: 1 }"
+          :exit="{ opacity: 0 }"
+          :transition="{ duration: 0.2 }"
+          @click="closeForgotModal"
+          class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+        />
+
+        <motion.div
+          :initial="{ opacity: 0, scale: 0.94, y: 12 }"
+          :animate="{ opacity: 1, scale: 1, y: 0 }"
+          :exit="{ opacity: 0, scale: 0.95, y: 10 }"
+          :transition="{ duration: 0.2 }"
+          class="relative z-10 w-full max-w-md rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-xl will-change-transform"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F4F8EA] text-olive">
+              <KeyRound :size="18" />
+            </span>
+            <button
+              type="button"
+              @click="closeForgotModal"
+              aria-label="Tutup modal"
+              class="cursor-pointer rounded-xl border border-[#E2E8F0] p-1.5 text-[#64748B] transition-colors hover:border-rose-200 hover:text-rose-600"
+            >
+              <X :size="14" />
+            </button>
+          </div>
+
+          <h2 id="forgot-password-title" class="mt-4 text-base font-extrabold text-[#0F172A]">
+            Lupa Kata Sandi?
+          </h2>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#64748B]">
+            Reset kata sandi untuk <strong class="text-[#0F172A]">{{ targetResetUsername }}</strong> diproses oleh <strong class="text-[#0F172A]">Admin Sistem</strong> melalui menu <strong class="text-olive">Kelola Users</strong>.
+          </p>
+
+          <div class="mt-4 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-[11px] leading-relaxed text-[#475569]">
+            <p class="font-bold text-[#0F172A]">Langkah reset:</p>
+            <p class="mt-1">1. Hubungi Admin Sistem dan sebutkan username akun kamu.</p>
+            <p>2. Admin akan memperbarui kata sandi akun kamu.</p>
+            <p>3. Masuk kembali menggunakan kata sandi baru.</p>
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button
+              type="button"
+              @click="closeForgotModal"
+              class="cursor-pointer rounded-full bg-olive px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-olive-dark"
+            >
+              Mengerti
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    </AnimatePresence>
   </div>
 </template>
 
@@ -277,3 +403,5 @@ const handleSubmit = async () => {
   background-color: #3B4A14;
 }
 </style>
+
+
