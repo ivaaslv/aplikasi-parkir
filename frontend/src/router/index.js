@@ -104,12 +104,18 @@ const routes = [
     component: () => import('../views/petugas/TransaksiView.vue'),
     meta: { requiresAuth: true, role: 'petugas', title: 'Transaksi — ParkFlow' },
   },
-  // {
-  //   path: '/owner/dashboard',
-  //   name: 'owner-dashboard',
-  //   component: () => import('../views/owner/OwnerDashboardView.vue'),
-  //   meta: { requiresAuth: true, role: 'owner', title: 'Dashboard Owner — ParkFlow' },
-  // },
+  {
+    path: '/owner/dashboard',
+    name: 'owner-dashboard',
+    component: () => import('../views/owner/DashboardOwnerView.vue'),
+    meta: { requiresAuth: true, role: 'owner', title: 'Dashboard Owner — ParkFlow' },
+  },
+  {
+    path: '/owner/laporan-pendapatan',
+    name: 'owner-laporan-pendapatan',
+    component: () => import('../views/owner/LaporanPendapatanView.vue'),
+    meta: { requiresAuth: true, role: 'owner', title: 'Laporan Pendapatan — ParkFlow' },
+  },
   {
     path: '/:pathMatch(.*)*',
     redirect: '/',

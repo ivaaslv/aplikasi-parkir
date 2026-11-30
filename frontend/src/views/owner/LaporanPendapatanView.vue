@@ -1,0 +1,1313 @@
+<script setup>
+import {
+  Printer,
+  Download,
+  RotateCcw,
+  RefreshCw,
+  Search,
+  Wallet,
+  ReceiptText,
+  Clock,
+  Car,
+  Bike,
+  Truck,
+  Sparkles,
+  MapPin,
+} from 'lucide-vue-next'
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import DashboardLayout from '../layouts/DashboardLayout.vue'
+import api from '../../services/api'
+import { getAuthUser } from '../../router'
+
+const router = useRouter()
+const authState = getAuthUser()
+
+const currentRole = ref(String(authState.role || 'owner').toLowerCase())
+const authUser = ref(authState.user)
+const activeMenu = ref('laporan-pendapatan')
+
+const isLoading = ref(false)
+const isMountedAnim = ref(false)
+const errorMessage = ref('')
+
+const toIsoDateInput = (dateObj) => {
+  const y = dateObj.getFullYear()
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0')
+  const d = String(dateObj.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+const getDefaultStartDate = () => {
+  const d = new Date()
+  d.setDate(d.getDate() - 29)
+  return toIsoDateInput(d)
+}
+
+const getDefaultEndDate = () => toIsoDateInput(new Date())
+
+// Filter Form
+const tanggalMulai = ref(getDefaultStartDate())
+const tanggalSelesai = ref(getDefaultEndDate())
+const selectedAreaId = ref('')
+const selectedJenis = ref('')
+const searchLog = ref('')
+const currentPage = ref(1)
+const pageSize = 8
+
+// Data Laporan dari Backend
+const reportData = ref({
+  ringkasan: {
+    total_pendapatan: 0,
+    jumlah_transaksi: 0,
+    total_durasi_jam: 0,
+  },
+  breakdown: {
+    per_jenis_kendaraan: [],
+    per_area: [],
+  },
+  data: [],
+})
+
+const formatRupiah = (amount) =>
+  new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(Number(amount) || 0)
+
+const formatTanggalFormal = (dateInput) => {
+  if (!dateInput) return '-'
+  const d = new Date(dateInput)
+  if (Number.isNaN(d.getTime())) return String(dateInput)
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  }).format(d)
+}
+
+const formatTanggalJam = (dateInput) => {
+  if (!dateInput) return '-'
+  const d = new Date(dateInput)
+  if (Number.isNaN(d.getTime())) return String(dateInput)
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(d)
+}
+
+const formatNoTransaksi = (trx) => {
+  if (trx?.no_transaksi) return trx.no_transaksi
+  const id = trx?.id_parkir ?? trx?.id ?? 0
+  return `PRK-${String(id).padStart(6, '0')}`
+}
+
+const formatLabel = (text) => {
+  const s = String(text || 'kendaraan').trim()
+  if (!s) return 'Kendaraan'
+  return s
+    .split(/\s+/)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join(' ')
+}
+
+const getVehicleIcon = (jenisRaw) => {
+  const j = String(jenisRaw || '').toLowerCase()
+  if (j.includes('motor') || j.includes('roda 2')) return Bike
+  if (j.includes('truk') || j.includes('box') || j.includes('bus')) return Truck
+  if (j.includes('vip') || j.includes('valet')) return Sparkles
+  return Car
+}
+
+const ownerName = computed(
+  () =>
+    authUser.value?.nama_lengkap ||
+    authUser.value?.nama ||
+    authUser.value?.name ||
+    authUser.value?.username ||
+    'Owner'
+)
+
+const totalPendapatan = computed(
+  () => Number(reportData.value?.ringkasan?.total_pendapatan ?? 0)
+)
+
+const jumlahTransaksi = computed(
+  () => Number(reportData.value?.ringkasan?.jumlah_transaksi ?? 0)
+)
+
+const totalDurasiJam = computed(
+  () => Number(reportData.value?.ringkasan?.total_durasi_jam ?? 0)
+)
+
+const rataRataDurasiJam = computed(() => {
+  if (jumlahTransaksi.value <= 0) return '0.0'
+  return (totalDurasiJam.value / jumlahTransaksi.value).toFixed(1)
+})
+
+const areaFilterOptions = computed(() => {
+  const map = new Map()
+  const list = Array.isArray(reportData.value?.data) ? reportData.value.data : []
+  list.forEach((trx) => {
+    const id = trx?.id_area ?? trx?.area_parkir?.id_area ?? trx?.area_parkir?.id
+    const nama = trx?.area_parkir?.nama_area || trx?.areaParkir?.nama_area
+    if (id && nama && !map.has(String(id))) {
+      map.set(String(id), { id: String(id), nama })
+    }
+  })
+  return Array.from(map.values())
+})
+
+const selectedAreaLabel = computed(() => {
+  if (!selectedAreaId.value) return 'Semua Area'
+  const found = areaFilterOptions.value.find((a) => a.id === selectedAreaId.value)
+  return found?.nama || 'Area Terpilih'
+})
+
+const selectedJenisLabel = computed(() =>
+  selectedJenis.value ? formatLabel(selectedJenis.value) : 'Semua Jenis'
+)
+
+const periodeLaporanText = computed(() => {
+  if (tanggalMulai.value && tanggalSelesai.value) {
+    return `${formatTanggalFormal(tanggalMulai.value)} s.d. ${formatTanggalFormal(tanggalSelesai.value)}`
+  }
+  if (tanggalMulai.value) {
+    return `Mulai ${formatTanggalFormal(tanggalMulai.value)}`
+  }
+  if (tanggalSelesai.value) {
+    return `Sampai ${formatTanggalFormal(tanggalSelesai.value)}`
+  }
+  return 'Seluruh Periode'
+})
+
+const waktuCetakFormal = computed(() =>
+  new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date())
+)
+
+const jenisFilterOptions = computed(() => {
+  const set = new Set()
+  const perJenis = Array.isArray(reportData.value?.breakdown?.per_jenis_kendaraan)
+    ? reportData.value.breakdown.per_jenis_kendaraan
+    : []
+  perJenis.forEach((item) => {
+    if (item?.jenis_kendaraan) {
+      set.add(String(item.jenis_kendaraan).toLowerCase())
+    }
+  })
+  return Array.from(set)
+})
+
+const rincianKendaraan = computed(() => {
+  const list = Array.isArray(reportData.value?.breakdown?.per_jenis_kendaraan)
+    ? reportData.value.breakdown.per_jenis_kendaraan
+    : []
+  const omzetTotal = totalPendapatan.value
+
+  return list.map((item) => {
+    const omzet = Number(item.total_pendapatan ?? 0)
+    const unit = Number(item.jumlah_transaksi ?? 0)
+    const jam = Number(item.total_durasi_jam ?? 0)
+    const pct = omzetTotal > 0 ? ((omzet / omzetTotal) * 100).toFixed(1) : '0.0'
+
+    return {
+      jenisRaw: String(item.jenis_kendaraan || ''),
+      jenisLabel: formatLabel(item.jenis_kendaraan),
+      unit,
+      jam,
+      omzet,
+      pct,
+      icon: getVehicleIcon(item.jenis_kendaraan),
+    }
+  })
+})
+
+const rincianArea = computed(() => {
+  const list = Array.isArray(reportData.value?.breakdown?.per_area)
+    ? reportData.value.breakdown.per_area
+    : []
+  const omzetTotal = totalPendapatan.value
+
+  return list.map((item, idx) => {
+    const omzet = Number(item.total_pendapatan ?? 0)
+    const unit = Number(item.jumlah_transaksi ?? 0)
+    const namaArea = item.nama_area || `Area ${idx + 1}`
+    const pct = omzetTotal > 0 ? ((omzet / omzetTotal) * 100).toFixed(1) : '0.0'
+
+    return {
+      key: `${namaArea}-${idx}`,
+      namaArea,
+      unit,
+      omzet,
+      pct,
+    }
+  })
+})
+
+const normalizedTransactions = computed(() => {
+  const list = Array.isArray(reportData.value?.data) ? reportData.value.data : []
+  const q = searchLog.value.trim().toUpperCase()
+
+  return list
+    .map((trx, idx) => {
+      const id = trx.id_parkir ?? trx.id ?? idx + 1
+      const noTransaksi = formatNoTransaksi(trx)
+      const plat = String(trx.kendaraan?.plat_nomor || '-').toUpperCase()
+      const jenisLabel = formatLabel(
+        trx.kendaraan?.jenis_kendaraan || trx.tarif?.jenis_kendaraan || 'kendaraan'
+      )
+      const areaNama =
+        trx.area_parkir?.nama_area ||
+        trx.areaParkir?.nama_area ||
+        '-'
+      const petugas =
+        trx.user?.nama_lengkap ||
+        trx.user?.nama ||
+        trx.user?.name ||
+        '-'
+      const durasiJam = Number(trx.durasi_jam ?? 0)
+      const biayaDenda = Number(trx.biaya_denda ?? 0)
+      const biayaTotal = Number(trx.biaya_total ?? 0)
+
+      return {
+        id,
+        noTransaksi,
+        plat,
+        jenisLabel,
+        areaNama,
+        petugas,
+        waktuMasukText: formatTanggalJam(trx.waktu_masuk),
+        waktuKeluarText: formatTanggalJam(trx.waktu_keluar),
+        durasiJam,
+        biayaDenda,
+        biayaTotal,
+        karcisHilang: Boolean(trx.karcis_hilang),
+      }
+    })
+    .filter((row) => {
+      if (!q) return true
+      return (
+        row.noTransaksi.toUpperCase().includes(q) ||
+        row.plat.includes(q) ||
+        row.jenisLabel.toUpperCase().includes(q) ||
+        row.areaNama.toUpperCase().includes(q)
+      )
+    })
+})
+
+const totalPages = computed(() =>
+  Math.max(1, Math.ceil(normalizedTransactions.value.length / pageSize))
+)
+
+const paginatedTransactions = computed(() => {
+  const safePage = Math.min(Math.max(1, currentPage.value), totalPages.value)
+  const start = (safePage - 1) * pageSize
+  return normalizedTransactions.value.slice(start, start + pageSize)
+})
+
+const fetchLaporan = async () => {
+  isLoading.value = true
+  errorMessage.value = ''
+
+  try {
+    const params = {}
+    if (tanggalMulai.value) params.tanggal_mulai = tanggalMulai.value
+    if (tanggalSelesai.value) params.tanggal_selesai = tanggalSelesai.value
+    if (selectedAreaId.value) params.id_area = selectedAreaId.value
+    if (selectedJenis.value) params.jenis_kendaraan = selectedJenis.value
+
+    const { data } = await api.get('/laporan/pendapatan', { params })
+
+    reportData.value = {
+      ringkasan: data?.ringkasan ?? {
+        total_pendapatan: 0,
+        jumlah_transaksi: 0,
+        total_durasi_jam: 0,
+      },
+      breakdown: data?.breakdown ?? {
+        per_jenis_kendaraan: [],
+        per_area: [],
+      },
+      data: Array.isArray(data?.data) ? data.data : [],
+    }
+    currentPage.value = 1
+  } catch (err) {
+    errorMessage.value =
+      err?.response?.data?.message || 'Gagal memuat laporan pendapatan.'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+const handleResetFilter = async () => {
+  tanggalMulai.value = getDefaultStartDate()
+  tanggalSelesai.value = getDefaultEndDate()
+  selectedAreaId.value = ''
+  selectedJenis.value = ''
+  searchLog.value = ''
+  await fetchLaporan()
+}
+
+const handleExportCsv = () => {
+  const headers = [
+    'No Transaksi',
+    'Plat Nomor',
+    'Jenis Kendaraan',
+    'Area Parkir',
+    'Waktu Masuk',
+    'Waktu Keluar',
+    'Durasi (Jam)',
+    'Denda',
+    'Total Biaya',
+  ]
+
+  const rows = normalizedTransactions.value.map((r) => [
+    r.noTransaksi,
+    r.plat,
+    r.jenisLabel,
+    r.areaNama,
+    r.waktuMasukText,
+    r.waktuKeluarText,
+    r.durasiJam,
+    r.biayaDenda,
+    r.biayaTotal,
+  ])
+
+  const csvContent =
+    'data:text/csv;charset=utf-8,' +
+    [headers, ...rows]
+      .map((line) =>
+        line.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
+      )
+      .join('\n')
+
+  const link = document.createElement('a')
+  link.setAttribute('href', encodeURI(csvContent))
+  link.setAttribute(
+    'download',
+    `laporan-pendapatan-${tanggalMulai.value || 'all'}-sd-${tanggalSelesai.value || 'now'}.csv`
+  )
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+const handlePrintReport = () => {
+  window.print()
+}
+
+const handleLogout = async () => {
+  try {
+    await api.post('/auth/logout')
+  } catch {
+    // Abaikan jika token expired
+  } finally {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    router.push('/login')
+  }
+}
+
+onMounted(async () => {
+  requestAnimationFrame(() => {
+    isMountedAnim.value = true
+  })
+
+  if (authState.token) {
+    try {
+      const { data } = await api.get('/auth/me')
+      if (data?.user) {
+        authUser.value = data.user
+        currentRole.value = String(data.user.role || currentRole.value).toLowerCase()
+        localStorage.setItem('user', JSON.stringify(data.user))
+      }
+    } catch {
+      // Ditangani interceptor
+    }
+  }
+
+  await fetchLaporan()
+})
+</script>
+
+<template>
+  <div class="laporan-pendapatan-root">
+    <div class="screen-only">
+      <DashboardLayout
+        :current-role="currentRole"
+        :active-menu="activeMenu"
+        :user="authUser"
+        @update:active-menu="(val) => (activeMenu = val)"
+        @logout="handleLogout"
+      >
+        <!-- Header Halaman -->
+        <div
+          :class="[
+            'mb-6 flex flex-wrap items-start justify-between gap-4 transition-all duration-500 ease-out',
+            isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
+          ]"
+        >
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-[#DCE8BE] bg-[#F3F8E4] px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#3E4E14] uppercase">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#5A920A]" />
+              <span>LAPORAN KEUANGAN</span>
+            </span>
+            <h1 class="mt-2 text-2xl font-extrabold text-[#0F172A]">
+              Laporan Pendapatan Parkir
+            </h1>
+            <p class="mt-1 text-xs text-[#64748B]">
+              Rekap pendapatan, durasi parkir, dan rincian transaksi keluar terverifikasi • <strong class="text-[#334155]">{{ ownerName }}</strong>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              @click="handlePrintReport"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-bold text-[#334155] transition-all duration-200 hover:border-olive hover:text-olive active:scale-95"
+            >
+              <Printer :size="14" />
+              <span>Cetak Laporan</span>
+            </button>
+
+            <button
+              type="button"
+              @click="handleExportCsv"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#5A920A] px-4 py-2 text-xs font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#487607] active:translate-y-0 active:scale-95"
+            >
+              <Download :size="14" />
+              <span>Ekspor CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bar Filter Parameter -->
+        <section
+          :class="[
+            'mb-6 rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-500 delay-75 ease-out',
+            isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
+          ]"
+        >
+          <form @submit.prevent="fetchLaporan" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto_auto] lg:items-end">
+            <div>
+              <label class="mb-1 block text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+                TANGGAL MULAI
+              </label>
+              <input
+                v-model="tanggalMulai"
+                type="date"
+                class="w-full rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label class="mb-1 block text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+                TANGGAL SELESAI
+              </label>
+              <input
+                v-model="tanggalSelesai"
+                type="date"
+                class="w-full rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label class="mb-1 block text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+                AREA PARKIR
+              </label>
+              <select
+                v-model="selectedAreaId"
+                class="w-full cursor-pointer rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+              >
+                <option value="">Semua Area</option>
+                <option
+                  v-for="area in areaFilterOptions"
+                  :key="area.id"
+                  :value="area.id"
+                >
+                  {{ area.nama }}
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+                JENIS KENDARAAN
+              </label>
+              <select
+                v-model="selectedJenis"
+                class="w-full cursor-pointer rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+              >
+                <option value="">Semua Jenis</option>
+                <option
+                  v-for="jenis in jenisFilterOptions"
+                  :key="jenis"
+                  :value="jenis"
+                >
+                  {{ formatLabel(jenis) }}
+                </option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              :disabled="isLoading"
+              class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-[#0F172A] px-4 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-[#1E293B] disabled:opacity-60"
+            >
+              <RefreshCw :size="13" :class="isLoading ? 'animate-spin' : ''" />
+              <span>Terapkan</span>
+            </button>
+
+            <button
+              type="button"
+              @click="handleResetFilter"
+              class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-xs font-bold text-[#475569] transition-colors hover:bg-slate-50"
+            >
+              <RotateCcw :size="13" />
+              <span>Reset</span>
+            </button>
+          </form>
+        </section>
+
+        <p
+          v-if="errorMessage"
+          class="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+        >
+          {{ errorMessage }}
+        </p>
+
+        <!-- 3 Kartu Ringkasan -->
+        <div
+          :class="[
+            'mb-6 grid gap-4 transition-all duration-500 delay-100 ease-out md:grid-cols-3',
+            isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
+          ]"
+        >
+          <div class="rounded-[24px] border border-[#DCE8BE] bg-white p-5 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+                TOTAL PENDAPATAN
+              </span>
+              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive">
+                <Wallet :size="15" />
+              </span>
+            </div>
+            <p class="mt-3 text-2xl font-extrabold text-[#0F172A]">
+              {{ formatRupiah(totalPendapatan) }}
+            </p>
+            <p class="mt-1.5 text-[11px] text-[#64748B]">
+              Akumulasi transaksi keluar sesuai filter
+            </p>
+          </div>
+
+          <div class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+                JUMLAH TRANSAKSI KELUAR
+              </span>
+              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive">
+                <ReceiptText :size="15" />
+              </span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold text-[#0F172A]">
+                {{ jumlahTransaksi }}
+              </span>
+              <span class="text-xs text-[#64748B]">transaksi</span>
+            </div>
+            <p class="mt-1.5 text-[11px] text-[#64748B]">
+              Berstatus selesai &amp; memiliki waktu keluar
+            </p>
+          </div>
+
+          <div class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+                TOTAL DURASI PARKIR
+              </span>
+              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive">
+                <Clock :size="15" />
+              </span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold text-[#0F172A]">
+                {{ totalDurasiJam }}
+              </span>
+              <span class="text-xs text-[#64748B]">jam</span>
+            </div>
+            <p class="mt-1.5 text-[11px] text-[#64748B]">
+              Rata-rata <strong class="text-[#334155]">{{ rataRataDurasiJam }} jam</strong> per transaksi
+            </p>
+          </div>
+        </div>
+
+        <!-- Rincian per Jenis Kendaraan & per Area -->
+        <div
+          :class="[
+            'mb-6 grid gap-6 transition-all duration-500 delay-150 ease-out xl:grid-cols-2',
+            isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
+          ]"
+        >
+          <!-- Per Jenis Kendaraan -->
+          <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div>
+                <p class="text-[10px] font-extrabold tracking-widest text-olive uppercase">
+                  BREAKDOWN KENDARAAN
+                </p>
+                <h2 class="mt-0.5 text-base font-extrabold text-[#0F172A]">
+                  Rincian per Jenis Kendaraan
+                </h2>
+              </div>
+              <span class="rounded-full bg-[#F3F8E4] px-3 py-1 text-[11px] font-bold text-[#3E4E14]">
+                {{ rincianKendaraan.length }} Jenis
+              </span>
+            </div>
+
+            <div class="mt-4 overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase">
+                    <th class="py-2.5 pr-3">JENIS</th>
+                    <th class="py-2.5 px-3 text-right">TRANSAKSI</th>
+                    <th class="py-2.5 px-3 text-right">DURASI (JAM)</th>
+                    <th class="py-2.5 pl-3 text-right">PENDAPATAN</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr v-for="row in rincianKendaraan" :key="row.jenisLabel">
+                    <td class="py-3 pr-3 font-bold text-[#0F172A]">
+                      <span class="inline-flex items-center gap-2">
+                        <component :is="row.icon" :size="14" class="text-olive" />
+                        <span>{{ row.jenisLabel }}</span>
+                      </span>
+                    </td>
+                    <td class="py-3 px-3 text-right font-semibold text-[#334155]">
+                      {{ row.unit }}
+                    </td>
+                    <td class="py-3 px-3 text-right font-mono text-[11px] text-[#475569]">
+                      {{ row.jam }}j
+                    </td>
+                    <td class="py-3 pl-3 text-right font-extrabold text-[#0F172A]">
+                      {{ formatRupiah(row.omzet) }}
+                      <span class="block text-[10px] font-bold text-olive">{{ row.pct }}%</span>
+                    </td>
+                  </tr>
+                  <tr v-if="rincianKendaraan.length === 0">
+                    <td colspan="4" class="py-8 text-center text-xs text-[#64748B]">
+                      Tidak ada rincian jenis kendaraan pada periode ini.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Per Area Parkir -->
+          <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div>
+                <p class="text-[10px] font-extrabold tracking-widest text-olive uppercase">
+                  BREAKDOWN AREA
+                </p>
+                <h2 class="mt-0.5 text-base font-extrabold text-[#0F172A]">
+                  Rincian per Area Parkir
+                </h2>
+              </div>
+              <span class="rounded-full bg-[#F3F8E4] px-3 py-1 text-[11px] font-bold text-[#3E4E14]">
+                {{ rincianArea.length }} Area
+              </span>
+            </div>
+
+            <div class="mt-4 overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase">
+                    <th class="py-2.5 pr-3">AREA PARKIR</th>
+                    <th class="py-2.5 px-3 text-right">TRANSAKSI</th>
+                    <th class="py-2.5 pl-3 text-right">PENDAPATAN</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr v-for="area in rincianArea" :key="area.key">
+                    <td class="py-3 pr-3 font-bold text-[#0F172A]">
+                      <span class="inline-flex items-center gap-2">
+                        <MapPin :size="14" class="text-olive" />
+                        <span>{{ area.namaArea }}</span>
+                      </span>
+                    </td>
+                    <td class="py-3 px-3 text-right font-semibold text-[#334155]">
+                      {{ area.unit }}
+                    </td>
+                    <td class="py-3 pl-3 text-right font-extrabold text-[#0F172A]">
+                      {{ formatRupiah(area.omzet) }}
+                      <span class="block text-[10px] font-bold text-olive">{{ area.pct }}%</span>
+                    </td>
+                  </tr>
+                  <tr v-if="rincianArea.length === 0">
+                    <td colspan="3" class="py-8 text-center text-xs text-[#64748B]">
+                      Tidak ada rincian area parkir pada periode ini.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Log Rincian Transaksi Keluar -->
+        <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-[#0F172A]">
+                Rincian Transaksi Keluar
+              </h2>
+              <p class="mt-0.5 text-xs text-[#64748B]">
+                Daftar transaksi keluar terverifikasi pada rentang tanggal terpilih.
+              </p>
+            </div>
+
+            <div class="relative w-full sm:w-64">
+              <Search :size="14" class="absolute top-1/2 left-3.5 -translate-y-1/2 text-[#94A3B8]" />
+              <input
+                v-model="searchLog"
+                @input="currentPage = 1"
+                type="text"
+                placeholder="Cari Plat / No Transaksi / Area..."
+                class="w-full rounded-full border border-[#E2E8F0] bg-[#FAFBF9] py-2 pr-4 pl-9 text-xs text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase">
+                  <th class="py-3 pr-3">NO TRANSAKSI</th>
+                  <th class="py-3 px-3">PLAT NOMOR</th>
+                  <th class="py-3 px-3">JENIS</th>
+                  <th class="py-3 px-3">AREA</th>
+                  <th class="py-3 px-3">MASUK</th>
+                  <th class="py-3 px-3">KELUAR</th>
+                  <th class="py-3 px-3 text-right">DURASI</th>
+                  <th class="py-3 pl-3 text-right">TOTAL BIAYA</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr
+                  v-for="trx in paginatedTransactions"
+                  :key="trx.id"
+                  class="hover:bg-[#FAFBF9]"
+                >
+                  <td class="py-3 pr-3 font-mono text-[11px] font-bold text-olive">
+                    {{ trx.noTransaksi }}
+                  </td>
+                  <td class="py-3 px-3 font-mono text-xs font-extrabold text-[#0F172A]">
+                    {{ trx.plat }}
+                  </td>
+                  <td class="py-3 px-3 font-semibold text-[#334155]">
+                    {{ trx.jenisLabel }}
+                  </td>
+                  <td class="py-3 px-3 text-[#475569]">
+                    {{ trx.areaNama }}
+                  </td>
+                  <td class="py-3 px-3 font-mono text-[11px] text-[#475569]">
+                    {{ trx.waktuMasukText }}
+                  </td>
+                  <td class="py-3 px-3 font-mono text-[11px] text-[#475569]">
+                    {{ trx.waktuKeluarText }}
+                  </td>
+                  <td class="py-3 px-3 text-right font-bold text-[#334155]">
+                    {{ trx.durasiJam }}j
+                  </td>
+                  <td class="py-3 pl-3 text-right">
+                    <span class="font-extrabold text-[#0F172A]">
+                      {{ formatRupiah(trx.biayaTotal) }}
+                    </span>
+                    <span
+                      v-if="trx.karcisHilang && trx.biayaDenda > 0"
+                      class="block text-[10px] font-semibold text-rose-600"
+                    >
+                      Denda {{ formatRupiah(trx.biayaDenda) }}
+                    </span>
+                  </td>
+                </tr>
+
+                <tr v-if="!isLoading && paginatedTransactions.length === 0">
+                  <td colspan="8" class="py-10 text-center text-xs text-[#64748B]">
+                    Tidak ada transaksi keluar yang cocok dengan filter.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Paginasi -->
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs">
+            <span class="text-[#64748B]">
+              Menampilkan {{ paginatedTransactions.length }} dari {{ normalizedTransactions.length }} transaksi
+            </span>
+
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                :disabled="currentPage <= 1"
+                @click="currentPage--"
+                class="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-bold text-[#334155] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                &lt;
+              </button>
+
+              <button
+                v-for="page in totalPages"
+                :key="page"
+                type="button"
+                @click="currentPage = page"
+                :class="[
+                  'cursor-pointer rounded-lg px-2.5 py-1 text-xs font-extrabold transition-colors',
+                  currentPage === page
+                    ? 'bg-[#0F172A] text-white'
+                    : 'border border-[#E2E8F0] bg-white text-[#334155] hover:bg-slate-50',
+                ]"
+              >
+                {{ page }}
+              </button>
+
+              <button
+                type="button"
+                :disabled="currentPage >= totalPages"
+                @click="currentPage++"
+                class="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-bold text-[#334155] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                &gt;
+              </button>
+            </div>
+          </div>
+        </section>
+      </DashboardLayout>
+    </div>
+
+    <!-- Lembar Cetak Formal (Hanya Muncul Saat Cetak / Print Preview) -->
+    <div class="formal-print-sheet">
+      <header class="formal-header">
+        <div>
+          <p class="formal-kicker">PARKFLOW • REKAPITULASI KEUANGAN PARKIR</p>
+          <h1 class="formal-title">LAPORAN PENDAPATAN PARKIR</h1>
+          <p class="formal-subtitle">
+            Dokumen rekapitulasi transaksi kendaraan keluar terverifikasi
+          </p>
+        </div>
+        <div class="formal-doc-meta">
+          <div><span>Dicetak:</span> <strong>{{ waktuCetakFormal }}</strong></div>
+          <div><span>Pengguna:</span> <strong>{{ ownerName }}</strong></div>
+        </div>
+      </header>
+
+      <section class="formal-meta-box">
+        <div class="formal-meta-grid">
+          <div>
+            <span class="formal-meta-label">Periode Laporan</span>
+            <strong class="formal-meta-value">{{ periodeLaporanText }}</strong>
+          </div>
+          <div>
+            <span class="formal-meta-label">Filter Area Parkir</span>
+            <strong class="formal-meta-value">{{ selectedAreaLabel }}</strong>
+          </div>
+          <div>
+            <span class="formal-meta-label">Filter Jenis Kendaraan</span>
+            <strong class="formal-meta-value">{{ selectedJenisLabel }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="formal-summary-grid">
+        <div class="formal-summary-card">
+          <span class="formal-summary-title">Total Pendapatan</span>
+          <strong class="formal-summary-num">{{ formatRupiah(totalPendapatan) }}</strong>
+          <small>Akumulasi biaya transaksi keluar</small>
+        </div>
+        <div class="formal-summary-card">
+          <span class="formal-summary-title">Jumlah Transaksi Keluar</span>
+          <strong class="formal-summary-num">{{ jumlahTransaksi }} Transaksi</strong>
+          <small>Status selesai terverifikasi</small>
+        </div>
+        <div class="formal-summary-card">
+          <span class="formal-summary-title">Total Durasi Parkir</span>
+          <strong class="formal-summary-num">{{ totalDurasiJam }} Jam</strong>
+          <small>Rata-rata {{ rataRataDurasiJam }} jam / transaksi</small>
+        </div>
+      </section>
+
+      <section class="formal-two-col">
+        <div class="formal-block">
+          <h2 class="formal-section-title">I. Rincian per Jenis Kendaraan</h2>
+          <table class="formal-table">
+            <thead>
+              <tr>
+                <th>Jenis Kendaraan</th>
+                <th class="text-right">Transaksi</th>
+                <th class="text-right">Durasi</th>
+                <th class="text-right">Pendapatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in rincianKendaraan" :key="row.jenisLabel">
+                <td>{{ row.jenisLabel }}</td>
+                <td class="text-right">{{ row.unit }}</td>
+                <td class="text-right">{{ row.jam }}j</td>
+                <td class="text-right"><strong>{{ formatRupiah(row.omzet) }}</strong> ({{ row.pct }}%)</td>
+              </tr>
+              <tr v-if="rincianKendaraan.length === 0">
+                <td colspan="4" class="text-center text-muted">Tidak ada data pada periode ini.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="formal-block">
+          <h2 class="formal-section-title">II. Rincian per Area Parkir</h2>
+          <table class="formal-table">
+            <thead>
+              <tr>
+                <th>Area Parkir</th>
+                <th class="text-right">Transaksi</th>
+                <th class="text-right">Pendapatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="area in rincianArea" :key="area.key">
+                <td>{{ area.namaArea }}</td>
+                <td class="text-right">{{ area.unit }}</td>
+                <td class="text-right"><strong>{{ formatRupiah(area.omzet) }}</strong> ({{ area.pct }}%)</td>
+              </tr>
+              <tr v-if="rincianArea.length === 0">
+                <td colspan="3" class="text-center text-muted">Tidak ada data pada periode ini.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="formal-block formal-mt">
+        <h2 class="formal-section-title">III. Rincian Transaksi Keluar</h2>
+        <table class="formal-table">
+          <thead>
+            <tr>
+              <th>No. Transaksi</th>
+              <th>Plat Nomor</th>
+              <th>Jenis</th>
+              <th>Area</th>
+              <th>Masuk</th>
+              <th>Keluar</th>
+              <th class="text-right">Durasi</th>
+              <th class="text-right">Total Biaya</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="trx in normalizedTransactions" :key="trx.id">
+              <td class="mono">{{ trx.noTransaksi }}</td>
+              <td class="mono"><strong>{{ trx.plat }}</strong></td>
+              <td>{{ trx.jenisLabel }}</td>
+              <td>{{ trx.areaNama }}</td>
+              <td>{{ trx.waktuMasukText }}</td>
+              <td>{{ trx.waktuKeluarText }}</td>
+              <td class="text-right">{{ trx.durasiJam }}j</td>
+              <td class="text-right"><strong>{{ formatRupiah(trx.biayaTotal) }}</strong></td>
+            </tr>
+            <tr v-if="normalizedTransactions.length === 0">
+              <td colspan="8" class="text-center text-muted">Tidak ada transaksi keluar pada periode ini.</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="6" class="text-right"><strong>Total Keseluruhan</strong></td>
+              <td class="text-right"><strong>{{ totalDurasiJam }}j</strong></td>
+              <td class="text-right"><strong>{{ formatRupiah(totalPendapatan) }}</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+
+      <footer class="formal-sign-area">
+        <div class="formal-sign-box">
+          <p>Mengetahui / Disahkan oleh,</p>
+          <p class="formal-sign-role">Owner / Penanggung Jawab</p>
+          <div class="formal-sign-space" />
+          <p class="formal-sign-name">{{ ownerName }}</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+</template>
+
+<style>
+.text-olive {
+  color: #50631D;
+}
+.bg-olive {
+  background-color: #50631D;
+}
+
+.formal-print-sheet {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 14mm 14mm 16mm 14mm;
+}
+
+@media print {
+  html,
+  body {
+    width: 100%;
+    height: auto;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+
+  body > *:not(#app) {
+    display: none !important;
+  }
+
+  #app > *:not(.laporan-pendapatan-root) {
+    display: none !important;
+  }
+
+  .laporan-pendapatan-root .screen-only {
+    display: none !important;
+  }
+
+  .laporan-pendapatan-root .formal-print-sheet {
+    display: block !important;
+    width: 100%;
+    color: #0f172a;
+    background: #ffffff;
+  }
+
+  .formal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #1e293b;
+  }
+
+  .formal-kicker {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #50631d;
+    margin: 0 0 3px 0;
+  }
+
+  .formal-title {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    margin: 0;
+    color: #0f172a;
+  }
+
+  .formal-subtitle {
+    font-size: 10.5px;
+    color: #475569;
+    margin: 2px 0 0 0;
+  }
+
+  .formal-doc-meta {
+    text-align: right;
+    font-size: 10px;
+    color: #334155;
+    line-height: 1.5;
+  }
+
+  .formal-meta-box {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+  }
+
+  .formal-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .formal-meta-label {
+    display: block;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+  }
+
+  .formal-meta-value {
+    font-size: 10.5px;
+    color: #0f172a;
+  }
+
+  .formal-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .formal-summary-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 9px 11px;
+    background: #ffffff;
+  }
+
+  .formal-summary-title {
+    display: block;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  .formal-summary-num {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 3px;
+  }
+
+  .formal-summary-card small {
+    display: block;
+    font-size: 9.5px;
+    color: #475569;
+    margin-top: 2px;
+  }
+
+  .formal-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .formal-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .formal-mt {
+    margin-top: 14px;
+  }
+
+  .formal-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 6px 0;
+  }
+
+  .formal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5px;
+  }
+
+  .formal-table th,
+  .formal-table td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 7px;
+    vertical-align: middle;
+  }
+
+  .formal-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+    text-align: left;
+    color: #0f172a;
+  }
+
+  .formal-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .formal-table tfoot td {
+    background: #f8fafc;
+    border-top: 1.5px solid #334155;
+  }
+
+  .formal-table .text-right {
+    text-align: right;
+  }
+
+  .formal-table .text-center {
+    text-align: center;
+  }
+
+  .formal-table .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+  }
+
+  .formal-table .text-muted {
+    color: #64748b;
+  }
+
+  .formal-sign-area {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .formal-sign-box {
+    width: 210px;
+    text-align: center;
+    font-size: 10px;
+    color: #0f172a;
+  }
+
+  .formal-sign-box p {
+    margin: 0;
+  }
+
+  .formal-sign-role {
+    font-weight: 700;
+    margin-top: 2px !important;
+  }
+
+  .formal-sign-space {
+    height: 48px;
+  }
+
+  .formal-sign-name {
+    font-weight: 700;
+    border-top: 1px solid #334155;
+    padding-top: 4px;
+    display: inline-block;
+    min-width: 150px;
+  }
+}
+</style>
