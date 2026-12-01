@@ -114,14 +114,7 @@ onBeforeUnmount(() => {
 
     <!-- Kanan: Notif + Profil Akun Login + Logout -->
     <div class="flex shrink-0 items-center gap-2.5">
-      <button
-        type="button"
-        class="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] transition-colors hover:border-olive hover:text-olive"
-        aria-label="Notifikasi"
-      >
-        <Bell :size="14" />
-        <span class="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-olive" />
-      </button>
+
 
       <div class="flex shrink-0 items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#FFFFFF] py-2 pt-3 pl-1.5 pr-4">
         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#161F00] text-[10px] font-bold text-white">
