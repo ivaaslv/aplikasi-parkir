@@ -1,9 +1,9 @@
-<!-- src/layouts/DashboardLayout.vue -->
 <script setup>
-import { onMounted, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Sidebar from '/src/components/Sidebar.vue'
 import Topbar from '/src/components/Topbar.vue'
+import { useTheme } from '/src/composables/useTheme'
 
 const SIDEBAR_COLLAPSED_KEY = 'parkflow_sidebar_collapsed'
 
@@ -16,6 +16,8 @@ const props = defineProps({
 const emit = defineEmits(['update:activeMenu', 'logout'])
 
 const route = useRoute()
+useTheme() // Memastikan state & class .dark di <html> selalu aktif
+
 const sidebarCollapsed = ref(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true')
 const mobileSidebarOpen = ref(false)
 
@@ -29,14 +31,10 @@ watch(
     mobileSidebarOpen.value = false
   }
 )
-
-onMounted(() => {
-  sidebarCollapsed.value = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true'
-})
 </script>
 
 <template>
-  <div class="flex min-h-screen w-full bg-[#F8FAFC] text-[#0F172A]">
+  <div class="flex min-h-screen w-full bg-[#F8FAFC] text-[#0F172A] transition-colors duration-200 dark:bg-slate-900 dark:text-slate-100">
     <Sidebar
       :collapsed="sidebarCollapsed"
       :mobile-open="mobileSidebarOpen"

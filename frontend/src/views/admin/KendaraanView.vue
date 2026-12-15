@@ -30,8 +30,16 @@ const KATEGORI_TABS = [
 
 const JENIS_OPTIONS = [
   { value: 'mobil', label: 'Mobil', hint: 'Mobil pribadi, MPV, SUV, sedan' },
-  { value: 'motor', label: 'Motor', hint: 'Sepeda motor, skuter, motor sport' },
-  { value: 'lainnya', label: 'Lainnya', hint: 'Box, truk ringan, bus, VIP/khusus' },
+  {
+    value: 'motor',
+    label: 'Motor',
+    hint: 'Sepeda motor, skuter, motor sport',
+  },
+  {
+    value: 'lainnya',
+    label: 'Lainnya',
+    hint: 'Box, truk ringan, bus, VIP/khusus',
+  },
 ]
 
 const router = useRouter()
@@ -51,7 +59,6 @@ const activeKategori = ref('semua')
 const currentPage = ref(1)
 const pageSize = 8
 
-// Modal Tambah / Edit
 const isModalOpen = ref(false)
 const editingId = ref(null)
 const formError = ref('')
@@ -63,10 +70,8 @@ const form = reactive({
   pemilik: '',
 })
 
-// Modal Konfirmasi Hapus
 const kendaraanToDelete = ref(null)
 
-// Toast Notifikasi
 const toast = reactive({
   show: false,
   type: 'success',
@@ -87,7 +92,10 @@ const showToast = (message, type = 'success') => {
 const normalizeJenis = (val) => {
   const raw = String(val || '').toLowerCase().trim()
   if (['mobil', 'car', 'mpv', 'suv', 'sedan'].includes(raw)) return 'mobil'
-  if (['motor', 'sepeda motor', 'motorcycle', 'skuter', 'scooter'].includes(raw)) return 'motor'
+  if (
+    ['motor', 'sepeda motor', 'motorcycle', 'skuter', 'scooter'].includes(raw)
+  )
+    return 'motor'
   return raw || 'lainnya'
 }
 
@@ -98,8 +106,10 @@ const getKategoriMeta = (jenis) => {
       key: 'mobil',
       label: 'Mobil',
       icon: CarFront,
-      badgeCls: 'bg-[#EAF6C9] text-[#50631D] border-[#C7E182]',
-      kpiBg: 'bg-[#EAF6C9] text-[#50631D]',
+      badgeCls:
+        'bg-[#EAF6C9] text-[#50631D] border-[#C7E182] dark:bg-lime-900/50 dark:text-lime-200 dark:border-lime-700/60',
+      kpiBg:
+        'bg-[#EAF6C9] text-[#50631D] dark:bg-lime-900/50 dark:text-lime-200',
       barCls: 'bg-olive',
     }
   }
@@ -108,8 +118,9 @@ const getKategoriMeta = (jenis) => {
       key: 'motor',
       label: 'Motor',
       icon: Bike,
-      badgeCls: 'bg-sky-50 text-sky-800 border-sky-200',
-      kpiBg: 'bg-sky-100 text-sky-800',
+      badgeCls:
+        'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-900/50 dark:text-sky-200 dark:border-sky-700/60',
+      kpiBg: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200',
       barCls: 'bg-sky-600',
     }
   }
@@ -121,8 +132,10 @@ const getKategoriMeta = (jenis) => {
     key: 'lainnya',
     label: customLabel,
     icon: Truck,
-    badgeCls: 'bg-[#F3E8E2] text-[#8C4A32] border-[#E7CFC3]',
-    kpiBg: 'bg-[#F3E8E2] text-[#8C4A32]',
+    badgeCls:
+      'bg-[#F3E8E2] text-[#8C4A32] border-[#E7CFC3] dark:bg-amber-900/50 dark:text-amber-200 dark:border-amber-700/60',
+    kpiBg:
+      'bg-[#F3E8E2] text-[#8C4A32] dark:bg-amber-900/50 dark:text-amber-200',
     barCls: 'bg-[#8C4A32]',
   }
 }
@@ -148,7 +161,8 @@ const fetchKendaraan = async () => {
     kendaraanList.value = extractList(data)
   } catch (err) {
     showToast(
-      err?.response?.data?.message || 'Gagal memuat data kendaraan dari server.',
+      err?.response?.data?.message ||
+        'Gagal memuat data kendaraan dari server.',
       'error'
     )
   } finally {
@@ -174,7 +188,9 @@ onMounted(async () => {
       const { data } = await api.get('/auth/me')
       if (data?.user) {
         authUser.value = data.user
-        currentRole.value = String(data.user.role || currentRole.value).toLowerCase()
+        currentRole.value = String(
+          data.user.role || currentRole.value
+        ).toLowerCase()
         localStorage.setItem('user', JSON.stringify(data.user))
       }
     } catch {
@@ -184,15 +200,20 @@ onMounted(async () => {
   await fetchKendaraan()
 })
 
-// Ringkasan KPI
 const totalCount = computed(() => kendaraanList.value.length)
 
 const mobilCount = computed(
-  () => kendaraanList.value.filter((k) => normalizeJenis(k.jenis_kendaraan) === 'mobil').length
+  () =>
+    kendaraanList.value.filter(
+      (k) => normalizeJenis(k.jenis_kendaraan) === 'mobil'
+    ).length
 )
 
 const motorCount = computed(
-  () => kendaraanList.value.filter((k) => normalizeJenis(k.jenis_kendaraan) === 'motor').length
+  () =>
+    kendaraanList.value.filter(
+      (k) => normalizeJenis(k.jenis_kendaraan) === 'motor'
+    ).length
 )
 
 const lainnyaCount = computed(
@@ -210,7 +231,9 @@ const pctMotor = computed(() =>
   totalCount.value ? ((motorCount.value / totalCount.value) * 100).toFixed(1) : '0.0'
 )
 const pctLainnya = computed(() =>
-  totalCount.value ? ((lainnyaCount.value / totalCount.value) * 100).toFixed(1) : '0.0'
+  totalCount.value
+    ? ((lainnyaCount.value / totalCount.value) * 100).toFixed(1)
+    : '0.0'
 )
 
 const countByTab = (key) => {
@@ -220,7 +243,6 @@ const countByTab = (key) => {
   return lainnyaCount.value
 }
 
-// Filter & Pencarian
 const filteredKendaraan = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
   return kendaraanList.value.filter((item) => {
@@ -255,11 +277,16 @@ const paginatedKendaraan = computed(() => {
 })
 
 const rangeStart = computed(() =>
-  filteredKendaraan.value.length === 0 ? 0 : (Math.min(currentPage.value, totalPages.value) - 1) * pageSize + 1
+  filteredKendaraan.value.length === 0
+    ? 0
+    : (Math.min(currentPage.value, totalPages.value) - 1) * pageSize + 1
 )
 
 const rangeEnd = computed(() =>
-  Math.min(Math.min(currentPage.value, totalPages.value) * pageSize, filteredKendaraan.value.length)
+  Math.min(
+    Math.min(currentPage.value, totalPages.value) * pageSize,
+    filteredKendaraan.value.length
+  )
 )
 
 const selectTab = (key) => {
@@ -271,14 +298,20 @@ const onSearchInput = () => {
   currentPage.value = 1
 }
 
-// Ekspor CSV (kompatibel dengan Microsoft Excel)
 const handleExportCsv = () => {
   if (!filteredKendaraan.value.length) {
     showToast('Tidak ada data kendaraan untuk diekspor.', 'error')
     return
   }
 
-  const headers = ['ID Kendaraan', 'Plat Nomor', 'Jenis Kendaraan', 'Warna', 'Pemilik', 'Dicatat Oleh']
+  const headers = [
+    'ID Kendaraan',
+    'Plat Nomor',
+    'Jenis Kendaraan',
+    'Warna',
+    'Pemilik',
+    'Dicatat Oleh',
+  ]
   const rows = filteredKendaraan.value.map((item) => [
     item.id_kendaraan ?? '',
     item.plat_nomor ?? '',
@@ -294,22 +327,28 @@ const handleExportCsv = () => {
   }
 
   const csvContent =
-    '\uFEFF' + [headers, ...rows].map((row) => row.map(escapeCsv).join(';')).join('\n')
+    '\uFEFF' +
+    [headers, ...rows].map((row) => row.map(escapeCsv).join(';')).join('\n')
 
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.setAttribute('download', `data-kendaraan-parkflow-${new Date().toISOString().slice(0, 10)}.csv`)
+  link.setAttribute(
+    'download',
+    `data-kendaraan-parkflow-${new Date().toISOString().slice(0, 10)}.csv`
+  )
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
 
-  showToast(`Berhasil mengekspor ${filteredKendaraan.value.length} data kendaraan.`, 'success')
+  showToast(
+    `Berhasil mengekspor ${filteredKendaraan.value.length} data kendaraan.`,
+    'success'
+  )
 }
 
-// Modal Tambah / Edit
 const openCreateModal = () => {
   editingId.value = null
   formError.value = ''
@@ -325,7 +364,9 @@ const openEditModal = (item) => {
   formError.value = ''
   form.plat_nomor = item.plat_nomor || ''
   const norm = normalizeJenis(item.jenis_kendaraan)
-  form.jenis_kendaraan = ['mobil', 'motor', 'lainnya'].includes(norm) ? norm : 'lainnya'
+  form.jenis_kendaraan = ['mobil', 'motor', 'lainnya'].includes(norm)
+    ? norm
+    : 'lainnya'
   form.warna = item.warna || ''
   form.pemilik = item.pemilik || ''
   isModalOpen.value = true
@@ -403,7 +444,6 @@ const submitForm = async () => {
   }
 }
 
-// Hapus Kendaraan
 const confirmDelete = (item) => {
   kendaraanToDelete.value = item
 }
@@ -415,7 +455,10 @@ const handleDelete = async () => {
 
   try {
     await api.delete(`/admin/kendaraan/${target.id_kendaraan}`)
-    showToast(`Kendaraan "${target.plat_nomor}" berhasil dihapus.`, 'success')
+    showToast(
+      `Kendaraan "${target.plat_nomor}" berhasil dihapus.`,
+      'success'
+    )
     kendaraanToDelete.value = null
     await fetchKendaraan()
   } catch (err) {
@@ -447,14 +490,22 @@ const handleDelete = async () => {
         :exit="{ opacity: 0, y: -10, scale: 0.96 }"
         :transition="{ duration: 0.22 }"
         :class="[
-          'fixed right-6 top-20 z-50 flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-xs font-semibold shadow-lg will-change-transform',
+          'fixed right-6 top-20 z-60 flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-xs font-semibold shadow-lg will-change-transform',
           toast.type === 'error'
-            ? 'border-rose-200 bg-rose-50 text-rose-700'
-            : 'border-[#C7E182] bg-[#F4F8EA] text-[#3E4E14]',
+            ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-700/70 dark:bg-rose-900/80 dark:text-rose-100'
+            : 'border-[#C7E182] bg-[#F4F8EA] text-[#3E4E14] dark:border-lime-700/70 dark:bg-lime-900/80 dark:text-lime-100',
         ]"
       >
-        <AlertCircle v-if="toast.type === 'error'" :size="15" class="shrink-0 text-rose-600" />
-        <CheckCircle2 v-else :size="15" class="shrink-0 text-olive" />
+        <AlertCircle
+          v-if="toast.type === 'error'"
+          :size="15"
+          class="shrink-0 text-rose-600 dark:text-rose-300"
+        />
+        <CheckCircle2
+          v-else
+          :size="15"
+          class="shrink-0 text-olive dark:text-lime-300"
+        />
         <span>{{ toast.message }}</span>
       </motion.div>
     </AnimatePresence>
@@ -467,13 +518,13 @@ const handleDelete = async () => {
       class="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-center will-change-transform"
     >
       <div>
-        <p class="text-[9.5px] font-bold tracking-[0.16em] text-olive">
+        <p class="text-[9.5px] font-bold tracking-[0.16em] text-olive dark:text-[#B5D85A]">
           DATABASE KENDARAAN
         </p>
-        <h1 class="mt-1 text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
+        <h1 class="mt-1 text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl dark:text-slate-100">
           Kelola Kendaraan Terdaftar
         </h1>
-        <p class="mt-1 max-w-2xl text-[11.5px] text-[#64748B]">
+        <p class="mt-1 max-w-2xl text-[11.5px] text-[#64748B] dark:text-slate-300">
           Kelola data plat nomor, kategori kendaraan, warna, dan informasi pemilik yang tersimpan pada sistem parkir.
         </p>
       </div>
@@ -482,7 +533,7 @@ const handleDelete = async () => {
         <button
           type="button"
           @click="handleExportCsv"
-          class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs font-semibold text-[#334155] transition-colors hover:border-olive hover:bg-[#F4F8EA] hover:text-olive"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs font-semibold text-[#334155] transition-colors hover:border-olive hover:bg-[#F4F8EA] hover:text-olive dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200"
         >
           <Download :size="14" />
           <span>Export CSV</span>
@@ -507,19 +558,23 @@ const handleDelete = async () => {
         :initial="{ opacity: 0, y: 12 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.32 }"
-        class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs will-change-transform"
+        class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div class="flex items-center justify-between">
-          <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EAF6C9] text-[#50631D]">
+          <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EAF6C9] text-[#50631D] dark:bg-lime-900/50 dark:text-lime-200">
             <CarFront :size="17" />
           </span>
-          <span class="rounded-full bg-[#F4F8EA] px-2.5 py-0.5 text-[10px] font-bold text-olive">
+          <span class="rounded-full bg-[#F4F8EA] px-2.5 py-0.5 text-[10px] font-bold text-olive dark:bg-lime-900/50 dark:text-[#B5D85A]">
             100% Terdata
           </span>
         </div>
-        <p class="mt-3.5 text-2xl font-extrabold text-[#0F172A]">{{ totalCount }}</p>
-        <p class="mt-0.5 text-[11px] font-medium text-[#64748B]">Total Kendaraan Terdaftar</p>
-        <div class="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+        <p class="mt-3.5 text-2xl font-extrabold text-[#0F172A] dark:text-slate-100">
+          {{ totalCount }}
+        </p>
+        <p class="mt-0.5 text-[11px] font-medium text-[#64748B] dark:text-slate-300">
+          Total Kendaraan Terdaftar
+        </p>
+        <div class="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9] dark:bg-slate-700">
           <div class="h-full w-full rounded-full bg-[#84A92C]" />
         </div>
       </motion.article>
@@ -528,17 +583,23 @@ const handleDelete = async () => {
         :initial="{ opacity: 0, y: 12 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.32, delay: 0.05 }"
-        class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs will-change-transform"
+        class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div class="flex items-center justify-between">
-          <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EAF6C9] text-[#50631D]">
+          <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EAF6C9] text-[#50631D] dark:bg-lime-900/50 dark:text-lime-200">
             <CarFront :size="17" />
           </span>
-          <span class="text-[10.5px] font-bold text-[#64748B]">{{ pctMobil }}%</span>
+          <span class="text-[10.5px] font-bold text-[#64748B] dark:text-slate-300">
+            {{ pctMobil }}%
+          </span>
         </div>
-        <p class="mt-3.5 text-2xl font-extrabold text-[#0F172A]">{{ mobilCount }}</p>
-        <p class="mt-0.5 text-[11px] font-medium text-[#64748B]">Mobil</p>
-        <div class="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+        <p class="mt-3.5 text-2xl font-extrabold text-[#0F172A] dark:text-slate-100">
+          {{ mobilCount }}
+        </p>
+        <p class="mt-0.5 text-[11px] font-medium text-[#64748B] dark:text-slate-300">
+          Mobil
+        </p>
+        <div class="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9] dark:bg-slate-700">
           <div
             :style="{ width: `${pctMobil}%` }"
             class="h-full rounded-full bg-olive transition-all duration-300"
@@ -550,17 +611,23 @@ const handleDelete = async () => {
         :initial="{ opacity: 0, y: 12 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.32, delay: 0.1 }"
-        class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs will-change-transform"
+        class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div class="flex items-center justify-between">
-          <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-sky-100 text-sky-800">
+          <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200">
             <Bike :size="17" />
           </span>
-          <span class="text-[10.5px] font-bold text-[#64748B]">{{ pctMotor }}%</span>
+          <span class="text-[10.5px] font-bold text-[#64748B] dark:text-slate-300">
+            {{ pctMotor }}%
+          </span>
         </div>
-        <p class="mt-3.5 text-2xl font-extrabold text-[#0F172A]">{{ motorCount }}</p>
-        <p class="mt-0.5 text-[11px] font-medium text-[#64748B]">Sepeda Motor</p>
-        <div class="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+        <p class="mt-3.5 text-2xl font-extrabold text-[#0F172A] dark:text-slate-100">
+          {{ motorCount }}
+        </p>
+        <p class="mt-0.5 text-[11px] font-medium text-[#64748B] dark:text-slate-300">
+          Sepeda Motor
+        </p>
+        <div class="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9] dark:bg-slate-700">
           <div
             :style="{ width: `${pctMotor}%` }"
             class="h-full rounded-full bg-sky-600 transition-all duration-300"
@@ -572,17 +639,23 @@ const handleDelete = async () => {
         :initial="{ opacity: 0, y: 12 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.32, delay: 0.15 }"
-        class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs will-change-transform"
+        class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div class="flex items-center justify-between">
-          <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#F3E8E2] text-[#8C4A32]">
+          <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#F3E8E2] text-[#8C4A32] dark:bg-amber-900/50 dark:text-amber-200">
             <Truck :size="17" />
           </span>
-          <span class="text-[10.5px] font-bold text-[#64748B]">{{ pctLainnya }}%</span>
+          <span class="text-[10.5px] font-bold text-[#64748B] dark:text-slate-300">
+            {{ pctLainnya }}%
+          </span>
         </div>
-        <p class="mt-3.5 text-2xl font-extrabold text-[#0F172A]">{{ lainnyaCount }}</p>
-        <p class="mt-0.5 text-[11px] font-medium text-[#64748B]">Lainnya</p>
-        <div class="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+        <p class="mt-3.5 text-2xl font-extrabold text-[#0F172A] dark:text-slate-100">
+          {{ lainnyaCount }}
+        </p>
+        <p class="mt-0.5 text-[11px] font-medium text-[#64748B] dark:text-slate-300">
+          Lainnya
+        </p>
+        <div class="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9] dark:bg-slate-700">
           <div
             :style="{ width: `${pctLainnya}%` }"
             class="h-full rounded-full bg-[#8C4A32] transition-all duration-300"
@@ -596,21 +669,20 @@ const handleDelete = async () => {
       :initial="{ opacity: 0, y: 14 }"
       :animate="{ opacity: 1, y: 0 }"
       :transition="{ duration: 0.36, delay: 0.1 }"
-      class="mt-6 rounded-[26px] border border-[#E2E8F0] bg-white p-5 shadow-2xs sm:p-6 will-change-transform"
+      class="mt-6 rounded-[26px] border border-[#E2E8F0] bg-white p-5 shadow-2xs sm:p-6 dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
     >
-      <!-- Pencarian & Tab Filter -->
-      <div class="flex flex-col justify-between gap-3 border-b border-slate-100 pb-5 lg:flex-row lg:items-center">
+      <div class="flex flex-col justify-between gap-3 border-b border-slate-100 pb-5 lg:flex-row lg:items-center dark:border-slate-700/70">
         <div class="relative flex-1">
           <Search
             :size="14"
-            class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]"
+            class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] dark:text-slate-400"
           />
           <input
             v-model="searchQuery"
             @input="onSearchInput"
             type="text"
             placeholder="Cari plat nomor, nama pemilik, atau warna kendaraan..."
-            class="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 pl-9 pr-4 text-xs text-[#0F172A] placeholder-[#94A3B8] transition-colors focus:border-olive focus:bg-white focus:outline-none"
+            class="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 pl-9 pr-4 text-xs text-[#0F172A] placeholder-[#94A3B8] transition-colors focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-[#94B83D]"
           />
         </div>
 
@@ -623,8 +695,8 @@ const handleDelete = async () => {
             :class="[
               'cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-colors',
               activeKategori === tab.key
-                ? 'bg-[#161F00] text-white'
-                : 'bg-[#F8FAFC] text-[#475569] hover:bg-[#F4F8EA] hover:text-olive',
+                ? 'bg-[#161F00] text-white dark:bg-olive dark:text-white'
+                : 'bg-[#F8FAFC] text-[#475569] hover:bg-[#F4F8EA] hover:text-olive dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-lime-200',
             ]"
           >
             {{ tab.label }} ({{ countByTab(tab.key) }})
@@ -632,11 +704,10 @@ const handleDelete = async () => {
         </div>
       </div>
 
-      <!-- Tabel Kendaraan -->
       <div class="mt-4 overflow-x-auto">
         <table class="w-full min-w-[680px] border-collapse text-left">
           <thead>
-            <tr class="border-b border-slate-100 text-[9.5px] font-bold tracking-wider text-[#94A3B8]">
+            <tr class="border-b border-slate-100 text-[9.5px] font-bold tracking-wider text-[#94A3B8] dark:border-slate-700/70 dark:text-slate-300">
               <th class="py-3 pr-4">PLAT NOMOR</th>
               <th class="py-3 pr-4">KATEGORI</th>
               <th class="py-3 pr-4">WARNA</th>
@@ -645,14 +716,14 @@ const handleDelete = async () => {
             </tr>
           </thead>
 
-          <tbody v-if="paginatedKendaraan.length > 0" class="divide-y divide-slate-100 text-xs">
+          <tbody v-if="paginatedKendaraan.length > 0" class="divide-y divide-slate-100 text-xs dark:divide-slate-700/70">
             <tr
               v-for="item in paginatedKendaraan"
               :key="item.id_kendaraan"
-              class="transition-colors hover:bg-[#F8FAFC]/80"
+              class="transition-colors hover:bg-[#F8FAFC]/80 dark:hover:bg-slate-700/40"
             >
               <td class="py-4 pr-4">
-                <span class="inline-flex items-center rounded-xl border border-[#CBD5E1] bg-[#F1F5F9] px-3 py-1.5 font-mono text-xs font-extrabold tracking-wider text-[#0F172A]">
+                <span class="inline-flex items-center rounded-xl border border-[#CBD5E1] bg-[#F1F5F9] px-3 py-1.5 font-mono text-xs font-extrabold tracking-wider text-[#0F172A] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100">
                   {{ item.plat_nomor }}
                 </span>
               </td>
@@ -664,24 +735,27 @@ const handleDelete = async () => {
                     getKategoriMeta(item.jenis_kendaraan).badgeCls,
                   ]"
                 >
-                  <component :is="getKategoriMeta(item.jenis_kendaraan).icon" :size="12" />
+                  <component
+                    :is="getKategoriMeta(item.jenis_kendaraan).icon"
+                    :size="12"
+                  />
                   <span>{{ getKategoriMeta(item.jenis_kendaraan).label }}</span>
                 </span>
               </td>
 
               <td class="py-4 pr-4">
-                <div class="inline-flex items-center gap-2 text-xs font-medium text-[#334155]">
-                  <Palette :size="13" class="text-[#94A3B8]" />
+                <div class="inline-flex items-center gap-2 text-xs font-medium text-[#334155] dark:text-slate-200">
+                  <Palette :size="13" class="text-[#94A3B8] dark:text-slate-400" />
                   <span>{{ item.warna || '-' }}</span>
                 </div>
               </td>
 
               <td class="py-4 pr-4">
-                <p class="font-bold text-[#0F172A]">
+                <p class="font-bold text-[#0F172A] dark:text-slate-100">
                   {{ item.pemilik || 'Tanpa Nama Pemilik' }}
                 </p>
-                <p class="mt-0.5 inline-flex items-center gap-1 text-[10.5px] text-[#64748B]">
-                  <UserCheck :size="11" class="text-[#94A3B8]" />
+                <p class="mt-0.5 inline-flex items-center gap-1 text-[10.5px] text-[#64748B] dark:text-slate-300">
+                  <UserCheck :size="11" class="text-[#94A3B8] dark:text-slate-400" />
                   <span>Dicatat: {{ getPencatatName(item) }}</span>
                 </p>
               </td>
@@ -692,7 +766,7 @@ const handleDelete = async () => {
                     type="button"
                     @click="openEditModal(item)"
                     title="Edit data kendaraan"
-                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-olive hover:bg-[#F4F8EA] hover:text-olive"
+                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-olive hover:bg-[#F4F8EA] hover:text-olive dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:bg-lime-900/40 dark:hover:text-lime-200"
                   >
                     <Pencil :size="13" />
                   </button>
@@ -701,7 +775,7 @@ const handleDelete = async () => {
                     type="button"
                     @click="confirmDelete(item)"
                     title="Hapus kendaraan"
-                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-rose-700 dark:hover:bg-rose-900/50 dark:hover:text-rose-300"
                   >
                     <Trash2 :size="13" />
                   </button>
@@ -712,7 +786,10 @@ const handleDelete = async () => {
 
           <tbody v-else>
             <tr>
-              <td colspan="5" class="py-12 text-center text-xs text-[#64748B]">
+              <td
+                colspan="5"
+                class="py-12 text-center text-xs text-[#64748B] dark:text-slate-300"
+              >
                 {{
                   isLoading
                     ? 'Memuat data kendaraan dari server...'
@@ -724,11 +801,17 @@ const handleDelete = async () => {
         </table>
       </div>
 
-      <!-- Footer & Paginasi -->
-      <div class="mt-5 flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-4 text-[11px] text-[#64748B] sm:flex-row">
+      <div class="mt-5 flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-4 text-[11px] text-[#64748B] sm:flex-row dark:border-slate-700/70 dark:text-slate-300">
         <p>
-          Menampilkan <span class="font-bold text-[#0F172A]">{{ rangeStart }} - {{ rangeEnd }}</span>
-          dari <span class="font-bold text-[#0F172A]">{{ filteredKendaraan.length }}</span> kendaraan terdaftar
+          Menampilkan
+          <span class="font-bold text-[#0F172A] dark:text-slate-100">
+            {{ rangeStart }} - {{ rangeEnd }}
+          </span>
+          dari
+          <span class="font-bold text-[#0F172A] dark:text-slate-100">
+            {{ filteredKendaraan.length }}
+          </span>
+          kendaraan terdaftar
         </p>
 
         <div v-if="totalPages > 1" class="flex items-center gap-1.5">
@@ -736,7 +819,7 @@ const handleDelete = async () => {
             type="button"
             :disabled="currentPage <= 1"
             @click="currentPage--"
-            class="cursor-pointer rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            class="cursor-pointer rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Prev
           </button>
@@ -750,7 +833,7 @@ const handleDelete = async () => {
               'h-8 w-8 cursor-pointer rounded-xl text-xs font-bold transition-colors',
               currentPage === page
                 ? 'bg-olive text-white'
-                : 'border border-[#E2E8F0] bg-white text-[#475569] hover:bg-slate-50',
+                : 'border border-[#E2E8F0] bg-white text-[#475569] hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700',
             ]"
           >
             {{ page }}
@@ -760,7 +843,7 @@ const handleDelete = async () => {
             type="button"
             :disabled="currentPage >= totalPages"
             @click="currentPage++"
-            class="cursor-pointer rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            class="cursor-pointer rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Next
           </button>
@@ -780,7 +863,7 @@ const handleDelete = async () => {
           :exit="{ opacity: 0 }"
           :transition="{ duration: 0.2 }"
           @click="closeModal"
-          class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+          class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs dark:bg-slate-950/65"
         />
 
         <motion.div
@@ -788,17 +871,17 @@ const handleDelete = async () => {
           :animate="{ opacity: 1, scale: 1, y: 0 }"
           :exit="{ opacity: 0, scale: 0.95, y: 12 }"
           :transition="{ type: 'spring', stiffness: 360, damping: 26 }"
-          class="relative z-10 w-full max-w-md rounded-[26px] border border-[#E2E8F0] bg-white p-6 shadow-xl will-change-transform"
+          class="relative z-10 w-full max-w-md rounded-[26px] border border-[#E2E8F0] bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-800 will-change-transform"
         >
-          <div class="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+          <div class="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-4 dark:border-slate-700">
             <div>
-              <p class="text-[9.5px] font-bold tracking-[0.16em] text-olive">
+              <p class="text-[9.5px] font-bold tracking-[0.16em] text-olive dark:text-[#B5D85A]">
                 {{ editingId ? 'PERBARUI DATA' : 'REGISTRASI KENDARAAN' }}
               </p>
-              <h3 class="mt-0.5 text-base font-extrabold text-[#0F172A]">
+              <h3 class="mt-0.5 text-base font-extrabold text-[#0F172A] dark:text-slate-100">
                 {{ editingId ? 'Edit Kendaraan' : 'Daftarkan Kendaraan Baru' }}
               </h3>
-              <p class="mt-0.5 text-[11px] text-[#64748B]">
+              <p class="mt-0.5 text-[11px] text-[#64748B] dark:text-slate-300">
                 Lengkapi plat nomor, kategori, warna, dan nama pemilik kendaraan.
               </p>
             </div>
@@ -806,7 +889,7 @@ const handleDelete = async () => {
             <button
               type="button"
               @click="closeModal"
-              class="cursor-pointer rounded-xl border border-[#E2E8F0] p-1.5 text-[#64748B] transition-colors hover:border-rose-200 hover:text-rose-600"
+              class="cursor-pointer rounded-xl border border-[#E2E8F0] p-1.5 text-[#64748B] transition-colors hover:border-rose-200 hover:text-rose-600 dark:border-slate-600 dark:text-slate-300 dark:hover:border-rose-700 dark:hover:text-rose-300"
             >
               <X :size="15" />
             </button>
@@ -815,13 +898,13 @@ const handleDelete = async () => {
           <form @submit.prevent="submitForm" class="mt-5 space-y-4">
             <p
               v-if="formError"
-              class="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+              class="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-700/70 dark:bg-rose-900/60 dark:text-rose-100"
             >
               {{ formError }}
             </p>
 
             <div>
-              <label class="mb-1.5 block text-[10px] font-bold tracking-wider text-[#475569]">
+              <label class="mb-1.5 block text-[10px] font-bold tracking-wider text-[#475569] dark:text-slate-300">
                 PLAT NOMOR (MAKS. 15 KARAKTER)
               </label>
               <input
@@ -830,18 +913,18 @@ const handleDelete = async () => {
                 maxlength="15"
                 required
                 placeholder="Contoh: N 1234 AB"
-                class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs font-bold uppercase text-[#0F172A] placeholder-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none"
+                class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs font-bold uppercase text-[#0F172A] placeholder-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-[#94B83D]"
               />
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
               <div>
-                <label class="mb-1.5 block text-[10px] font-bold tracking-wider text-[#475569]">
+                <label class="mb-1.5 block text-[10px] font-bold tracking-wider text-[#475569] dark:text-slate-300">
                   JENIS KENDARAAN
                 </label>
                 <select
                   v-model="form.jenis_kendaraan"
-                  class="w-full cursor-pointer rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+                  class="w-full cursor-pointer rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-[#94B83D]"
                 >
                   <option
                     v-for="opt in JENIS_OPTIONS"
@@ -854,7 +937,7 @@ const handleDelete = async () => {
               </div>
 
               <div>
-                <label class="mb-1.5 block text-[10px] font-bold tracking-wider text-[#475569]">
+                <label class="mb-1.5 block text-[10px] font-bold tracking-wider text-[#475569] dark:text-slate-300">
                   WARNA (MAKS. 20 KARAKTER)
                 </label>
                 <input
@@ -862,13 +945,13 @@ const handleDelete = async () => {
                   type="text"
                   maxlength="20"
                   placeholder="Contoh: Hitam Metalik"
-                  class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-medium text-[#0F172A] placeholder-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none"
+                  class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-medium text-[#0F172A] placeholder-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-[#94B83D]"
                 />
               </div>
             </div>
 
             <div>
-              <label class="mb-1.5 block text-[10px] font-bold tracking-wider text-[#475569]">
+              <label class="mb-1.5 block text-[10px] font-bold tracking-wider text-[#475569] dark:text-slate-300">
                 NAMA PEMILIK (MAKS. 100 KARAKTER)
               </label>
               <input
@@ -876,16 +959,16 @@ const handleDelete = async () => {
                 type="text"
                 maxlength="100"
                 placeholder="Contoh: Rian Pratama"
-                class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-medium text-[#0F172A] placeholder-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none"
+                class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-medium text-[#0F172A] placeholder-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-[#94B83D]"
               />
             </div>
 
-            <div class="flex items-center justify-end gap-2.5 border-t border-[#E2E8F0] pt-4">
+            <div class="flex items-center justify-end gap-2.5 border-t border-[#E2E8F0] pt-4 dark:border-slate-700">
               <button
                 type="button"
                 @click="closeModal"
                 :disabled="isSubmitting"
-                class="cursor-pointer rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#475569] transition-colors hover:bg-slate-50 disabled:opacity-50"
+                class="cursor-pointer rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#475569] transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 Batal
               </button>
@@ -921,7 +1004,7 @@ const handleDelete = async () => {
           :exit="{ opacity: 0 }"
           :transition="{ duration: 0.2 }"
           @click="kendaraanToDelete = null"
-          class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+          class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs dark:bg-slate-950/65"
         />
 
         <motion.div
@@ -929,16 +1012,21 @@ const handleDelete = async () => {
           :animate="{ opacity: 1, scale: 1, y: 0 }"
           :exit="{ opacity: 0, scale: 0.95, y: 10 }"
           :transition="{ duration: 0.2 }"
-          class="relative z-10 w-full max-w-md rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-xl will-change-transform"
+          class="relative z-10 w-full max-w-md rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-800 will-change-transform"
         >
-          <h3 class="text-base font-extrabold text-[#0F172A]">Hapus Data Kendaraan?</h3>
-          <p class="mt-2 text-xs leading-relaxed text-[#64748B]">
+          <h3 class="text-base font-extrabold text-[#0F172A] dark:text-slate-100">
+            Hapus Data Kendaraan?
+          </h3>
+          <p class="mt-2 text-xs leading-relaxed text-[#64748B] dark:text-slate-300">
             Kendaraan dengan plat nomor
-            <span class="font-mono font-bold text-[#0F172A]">
+            <span class="font-mono font-bold text-[#0F172A] dark:text-slate-100">
               {{ kendaraanToDelete.plat_nomor }}
             </span>
             <span v-if="kendaraanToDelete.pemilik">
-              (Pemilik: <span class="font-semibold text-[#0F172A]">{{ kendaraanToDelete.pemilik }}</span>)
+              (Pemilik:
+              <span class="font-semibold text-[#0F172A] dark:text-slate-100">
+                {{ kendaraanToDelete.pemilik }}
+              </span>)
             </span>
             akan dihapus permanen dari database.
           </p>
@@ -948,7 +1036,7 @@ const handleDelete = async () => {
               type="button"
               @click="kendaraanToDelete = null"
               :disabled="deletingId !== null"
-              class="cursor-pointer rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#475569] hover:bg-slate-50"
+              class="cursor-pointer rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#475569] hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               Batal
             </button>

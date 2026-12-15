@@ -52,7 +52,7 @@ const occupancyAngleDeg = computed(
 )
 
 const occupancyRingStyle = computed(() => ({
-  background: `conic-gradient(#50631D 0deg ${occupancyAngleDeg.value}, #E2E8F0 ${occupancyAngleDeg.value} 360deg)`,
+  background: `conic-gradient(#6D8729 0deg ${occupancyAngleDeg.value}, #CBD5E1 ${occupancyAngleDeg.value} 360deg)`,
 }))
 
 const adminDisplayName = computed(
@@ -231,20 +231,26 @@ const allZones = computed(() =>
     const percentNum = formatPercentValue(used, total)
 
     let status = 'Lega'
-    let statusCls = 'bg-[#F1F5F9] text-[#475569]'
-    let barCls = 'bg-[#64748B]'
-    let badgeCls = 'bg-[#F1F5F9] text-[#334155]'
+    let statusCls =
+      'bg-[#F1F5F9] text-[#475569] dark:bg-slate-700/80 dark:text-slate-200'
+    let barCls = 'bg-[#64748B] dark:bg-slate-400'
+    let badgeCls =
+      'bg-[#F1F5F9] text-[#334155] dark:bg-slate-700/80 dark:text-slate-100'
 
     if (percentNum >= 80) {
       status = 'Penuh'
-      statusCls = 'bg-rose-100 text-rose-700'
-      barCls = 'bg-rose-600'
-      badgeCls = 'bg-rose-100 text-rose-700'
+      statusCls =
+        'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-200'
+      barCls = 'bg-rose-500'
+      badgeCls =
+        'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-200'
     } else if (percentNum >= 35) {
       status = 'Aman'
-      statusCls = 'bg-[#D5EC96]/70 text-[#50631D]'
-      barCls = 'bg-[#50631D]'
-      badgeCls = 'bg-[#D5EC96] text-[#50631D]'
+      statusCls =
+        'bg-[#D5EC96]/70 text-[#50631D] dark:bg-lime-900/50 dark:text-lime-200'
+      barCls = 'bg-[#50631D] dark:bg-[#94B83D]'
+      badgeCls =
+        'bg-[#D5EC96] text-[#50631D] dark:bg-lime-900/50 dark:text-lime-200'
     }
 
     const sortKey = area.created_at
@@ -335,7 +341,7 @@ const kpiCards = computed(() => [
     label: 'KENDARAAN AKTIF',
     value: String(activeTransactions.value.length),
     unit: 'Unit',
-    status: '● Aktif',
+    status: 'Aktif',
     foot: `${vehiclesRaw.value.length} Kendaraan Terdaftar`,
     icon: CarFront,
   },
@@ -353,14 +359,17 @@ const kpiCards = computed(() => [
     value: String(usersRaw.value.length),
     unit: 'User',
     roles: [
-      { label: `${roleCounts.value.admin} Admin`, cls: 'bg-[#161F00] text-white' },
+      {
+        label: `${roleCounts.value.admin} Admin`,
+        cls: 'bg-[#161F00] text-white dark:bg-slate-700 dark:text-slate-100',
+      },
       {
         label: `${roleCounts.value.petugas} Petugas`,
-        cls: 'bg-[#D5EC96] text-[#50631D]',
+        cls: 'bg-[#D5EC96] text-[#50631D] dark:bg-lime-900/50 dark:text-lime-200',
       },
       {
         label: `${roleCounts.value.owner} Owner`,
-        cls: 'bg-[#F1F5F9] text-[#475569]',
+        cls: 'bg-[#F1F5F9] text-[#475569] dark:bg-slate-700/80 dark:text-slate-200',
       },
     ],
     icon: Users,
@@ -490,8 +499,8 @@ const normalizedLogs = computed(() =>
       initials,
       avatarCls:
         type === 'keluar'
-          ? 'bg-[#F3E8E2] text-[#8C4A32]'
-          : 'bg-[#D5EC96] text-[#50631D]',
+          ? 'bg-[#F3E8E2] text-[#8C4A32] dark:bg-amber-900/50 dark:text-amber-200'
+          : 'bg-[#D5EC96] text-[#50631D] dark:bg-lime-900/50 dark:text-lime-200',
       user: userName,
       role: roleLabel,
       plate,
@@ -505,8 +514,8 @@ const normalizedLogs = computed(() =>
       status: cleanText(item.status) || 'Tercatat',
       statusCls:
         type === 'keluar'
-          ? 'text-[#50631D]'
-          : 'bg-[#D5EC96]/75 text-[#50631D]',
+          ? 'text-[#50631D] dark:text-[#B5D85A]'
+          : 'bg-[#D5EC96]/75 text-[#50631D] dark:bg-lime-900/50 dark:text-lime-200',
       type,
     }
   })
@@ -577,10 +586,10 @@ const goToPage = async (page) => {
       class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end will-change-transform"
     >
       <div>
-        <p class="text-[9.5px] font-bold tracking-[0.16em] text-olive">
+        <p class="text-[9.5px] font-bold tracking-[0.16em] text-olive dark:text-[#B5D85A]">
           OPERASIONAL PUSAT
         </p>
-        <h1 class="mt-1.5 text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
+        <h1 class="mt-1.5 text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100 sm:text-2xl">
           Dasbor Manajemen Parkir
         </h1>
       </div>
@@ -590,19 +599,19 @@ const goToPage = async (page) => {
           type="button"
           @click="fetchDashboardData(currentPage)"
           :disabled="isLoading"
-          class="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-[11px] font-semibold text-[#475569] shadow-2xs transition-colors hover:border-olive hover:text-olive disabled:opacity-60"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-[11px] font-semibold text-[#475569] shadow-2xs transition-colors hover:border-olive hover:text-olive dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200 disabled:opacity-60"
         >
           <RefreshCw :size="13" :class="isLoading ? 'animate-spin' : ''" />
           <span>{{ isLoading ? 'Memuat...' : 'Refresh' }}</span>
         </button>
 
-        <div class="inline-flex items-center gap-2.5 rounded-2xl border border-[#E2E8F0] bg-white px-3.5 py-2 shadow-2xs">
+        <div class="inline-flex items-center gap-2.5 rounded-2xl border border-[#E2E8F0] bg-white px-3.5 py-2 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90">
           <span class="flex h-7 w-7 items-center justify-center rounded-full bg-olive text-[11px] font-bold text-white">
             {{ adminInitials }}
           </span>
           <div>
-            <p class="text-[11.5px] font-bold text-[#0F172A]">{{ adminDisplayName }}</p>
-            <p class="text-[9.5px] capitalize text-[#64748B]">{{ currentRole }}</p>
+            <p class="text-[11.5px] font-bold text-[#0F172A] dark:text-slate-100">{{ adminDisplayName }}</p>
+            <p class="text-[9.5px] capitalize text-[#64748B] dark:text-slate-300">{{ currentRole }}</p>
           </div>
         </div>
       </div>
@@ -610,7 +619,7 @@ const goToPage = async (page) => {
 
     <p
       v-if="fetchError"
-      class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[11.5px] font-semibold text-rose-700"
+      class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[11.5px] font-semibold text-rose-700 dark:border-rose-700/70 dark:bg-rose-900/60 dark:text-rose-100"
     >
       {{ fetchError }}
     </p>
@@ -628,15 +637,15 @@ const goToPage = async (page) => {
           ease: [0.22, 1, 0.36, 1],
         }"
         :while-hover="{ y: -2 }"
-        class="rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-colors hover:border-olive/35 will-change-transform"
+        class="rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-colors hover:border-olive/35 dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div class="flex items-start justify-between gap-2">
-          <p class="text-[9.5px] font-bold tracking-wider text-[#94A3B8]">
+          <p class="text-[9.5px] font-bold tracking-wider text-[#94A3B8] dark:text-slate-300">
             {{ kpi.label }}
           </p>
           <span
             v-if="kpi.status"
-            class="rounded-full bg-[#161F00] px-2.5 py-0.5 text-[9.5px] font-semibold text-[#D5EC96]"
+            class="rounded-full bg-[#161F00] px-2.5 py-0.5 text-[9.5px] font-semibold text-[#D5EC96] dark:bg-lime-900/60 dark:text-lime-200"
           >
             {{ kpi.status }}
           </span>
@@ -645,26 +654,26 @@ const goToPage = async (page) => {
             :style="occupancyRingStyle"
             class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full p-[3px]"
           >
-            <span class="flex h-full w-full items-center justify-center rounded-full bg-white text-[9px] font-extrabold text-olive">
+            <span class="flex h-full w-full items-center justify-center rounded-full bg-white text-[9px] font-extrabold text-olive dark:bg-slate-800 dark:text-[#B5D85A]">
               {{ kpi.percent }}
             </span>
           </span>
           <span
             v-else
-            class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F8FAFC] text-[#64748B]"
+            class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F8FAFC] text-[#64748B] dark:bg-slate-900 dark:text-slate-200"
           >
             <component :is="kpi.icon" :size="15" />
           </span>
         </div>
 
         <div class="mt-3.5 flex items-baseline gap-1.5">
-          <p class="text-xl font-extrabold tracking-tight text-[#0F172A]">
+          <p class="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100">
             {{ kpi.value }}
           </p>
-          <span v-if="kpi.subValue" class="text-xs font-semibold text-[#94A3B8]">
+          <span v-if="kpi.subValue" class="text-xs font-semibold text-[#94A3B8] dark:text-slate-400">
             {{ kpi.subValue }}
           </span>
-          <span v-if="kpi.unit" class="text-[11px] font-medium text-[#64748B]">
+          <span v-if="kpi.unit" class="text-[11px] font-medium text-[#64748B] dark:text-slate-300">
             {{ kpi.unit }}
           </span>
         </div>
@@ -672,22 +681,22 @@ const goToPage = async (page) => {
         <div class="mt-4">
           <span
             v-if="kpi.subBadge"
-            class="inline-flex items-center rounded-full bg-[#D5EC96]/60 px-2.5 py-1 text-[9.5px] font-bold text-olive"
+            class="inline-flex items-center rounded-full bg-[#D5EC96]/60 px-2.5 py-1 text-[9.5px] font-bold text-olive dark:bg-lime-900/50 dark:text-lime-200"
           >
             {{ kpi.sub }}
           </span>
 
           <div v-else-if="kpi.percent" class="space-y-1.5">
-            <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+            <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9] dark:bg-slate-700">
               <div
                 class="h-full rounded-full bg-olive transition-all duration-500"
                 :style="{ width: `${kpi.percentWidth ?? 0}%` }"
               />
             </div>
-            <p class="text-[10.5px] font-medium text-[#64748B]">{{ kpi.foot }}</p>
+            <p class="text-[10.5px] font-medium text-[#64748B] dark:text-slate-300">{{ kpi.foot }}</p>
           </div>
 
-          <p v-else-if="kpi.foot" class="text-[10.5px] font-medium text-[#64748B]">
+          <p v-else-if="kpi.foot" class="text-[10.5px] font-medium text-[#64748B] dark:text-slate-300">
             {{ kpi.foot }}
           </p>
           <div v-else-if="kpi.roles" class="flex flex-wrap gap-1.5">
@@ -709,16 +718,16 @@ const goToPage = async (page) => {
         :initial="{ opacity: 0, y: 14 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.4, delay: 0.1 }"
-        class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs will-change-transform"
+        class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-start gap-3">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D5EC96] text-xs font-extrabold text-olive">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D5EC96] text-xs font-extrabold text-olive dark:bg-lime-900/50 dark:text-lime-200">
               P
             </span>
             <div>
-              <h2 class="text-sm font-bold text-[#0F172A]">Kapasitas Area Terbaru</h2>
-              <p class="mt-0.5 text-[11px] text-[#64748B]">
+              <h2 class="text-sm font-bold text-[#0F172A] dark:text-slate-100">Kapasitas Area Terbaru</h2>
+              <p class="mt-0.5 text-[11px] text-[#64748B] dark:text-slate-300">
                 Menampilkan maksimal {{ MAX_DASHBOARD_ZONES }} area parkir terbaru dari {{ allZones.length }} zona terdaftar.
               </p>
             </div>
@@ -727,7 +736,7 @@ const goToPage = async (page) => {
           <button
             type="button"
             @click="router.push('/admin/area-parkir')"
-            class="shrink-0 cursor-pointer text-[11px] font-bold text-olive transition-colors hover:text-olive-dark"
+            class="shrink-0 cursor-pointer text-[11px] font-bold text-olive transition-colors hover:text-olive-dark dark:text-[#B5D85A] dark:hover:text-lime-200"
           >
             Semua Area →
           </button>
@@ -737,7 +746,7 @@ const goToPage = async (page) => {
           <div
             v-for="zone in recentZones"
             :key="zone.id"
-            class="rounded-2xl border border-[#E2E8F0]/80 bg-[#F8FAFC]/75 p-4 transition-colors hover:border-olive/30"
+            class="rounded-2xl border border-[#E2E8F0]/80 bg-[#F8FAFC]/75 p-4 transition-colors hover:border-olive/30 dark:border-slate-700/70 dark:bg-slate-900"
           >
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
@@ -750,20 +759,20 @@ const goToPage = async (page) => {
                   {{ zone.code }}
                 </span>
                 <div class="min-w-0">
-                  <p class="truncate text-xs font-bold text-[#0F172A]">
+                  <p class="truncate text-xs font-bold text-[#0F172A] dark:text-slate-100">
                     {{ zone.name }}
                   </p>
-                  <p v-if="zone.deskripsi" class="truncate text-[10px] text-[#64748B]">
+                  <p v-if="zone.deskripsi" class="truncate text-[10px] text-[#64748B] dark:text-slate-400">
                     {{ zone.deskripsi }}
                   </p>
                 </div>
               </div>
 
               <div class="flex items-center gap-2.5 text-[11px]">
-                <span class="font-bold text-[#0F172A]">
-                  {{ zone.used }}<span class="font-normal text-[#94A3B8]">/{{ zone.total }} Slot</span>
+                <span class="font-bold text-[#0F172A] dark:text-slate-100">
+                  {{ zone.used }}<span class="font-normal text-[#94A3B8] dark:text-slate-400">/{{ zone.total }} Slot</span>
                 </span>
-                <span class="font-semibold text-[#64748B]">{{ zone.percent }}%</span>
+                <span class="font-semibold text-[#64748B] dark:text-slate-300">{{ zone.percent }}%</span>
                 <span
                   :class="[
                     'rounded-full px-2.5 py-0.5 text-[9.5px] font-bold',
@@ -775,7 +784,7 @@ const goToPage = async (page) => {
               </div>
             </div>
 
-            <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E2E8F0]">
+            <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E2E8F0] dark:bg-slate-700">
               <div
                 :class="['h-full rounded-full transition-all duration-500', zone.barCls]"
                 :style="{ width: `${zone.percent}%` }"
@@ -785,7 +794,7 @@ const goToPage = async (page) => {
         </div>
         <div
           v-else
-          class="mt-5 rounded-2xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] px-4 py-8 text-center text-[11.5px] text-[#64748B]"
+          class="mt-5 rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-8 text-center text-[11.5px] text-[#64748B] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300"
         >
           {{
             isLoading
@@ -794,8 +803,8 @@ const goToPage = async (page) => {
           }}
         </div>
 
-        <p class="mt-5 flex items-center gap-2 text-[10.5px] text-[#64748B]">
-          <ShieldCheck :size="13" class="text-olive" />
+        <p class="mt-5 flex items-center gap-2 text-[10.5px] text-[#64748B] dark:text-slate-300">
+          <ShieldCheck :size="13" class="text-olive dark:text-[#B5D85A]" />
           Sistem pembatasan tiket otomatis beroperasi bila zona mencapai kapasitas maksimal.
         </p>
       </motion.section>
@@ -805,13 +814,13 @@ const goToPage = async (page) => {
           :initial="{ opacity: 0, y: 14 }"
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.4, delay: 0.14 }"
-          class="flex-1 rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs will-change-transform"
+          class="flex-1 rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
         >
-          <p class="text-[9.5px] font-bold tracking-[0.16em] text-olive">
+          <p class="text-[9.5px] font-bold tracking-[0.16em] text-olive dark:text-[#B5D85A]">
             AKSI CEPAT ADMIN
           </p>
-          <h2 class="mt-1 text-sm font-bold text-[#0F172A]">Kelola Data Utama</h2>
-          <p class="mt-1 text-[11px] text-[#64748B]">
+          <h2 class="mt-1 text-sm font-bold text-[#0F172A] dark:text-slate-100">Kelola Data Utama</h2>
+          <p class="mt-1 text-[11px] text-[#64748B] dark:text-slate-300">
             Akses cepat ke pengaturan inti sistem dan data master.
           </p>
 
@@ -828,7 +837,7 @@ const goToPage = async (page) => {
                 'group flex w-full cursor-pointer items-center justify-between rounded-full px-4 py-2.5 text-[11.5px] font-semibold transition-colors will-change-transform',
                 action.primary
                   ? 'bg-olive text-white hover:bg-olive-dark'
-                  : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] hover:border-olive/40 hover:bg-[#F4F8EA] hover:text-olive',
+                  : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] hover:border-olive/40 hover:bg-[#F4F8EA] hover:text-olive dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:bg-slate-700 dark:hover:text-lime-200',
               ]"
             >
               <span class="flex items-center gap-2.5">
@@ -838,7 +847,7 @@ const goToPage = async (page) => {
 
               <span
                 v-if="action.tag"
-                class="rounded-full bg-[#F3E8E2] px-2 py-0.5 text-[9px] font-bold text-[#8C4A32]"
+                class="rounded-full bg-[#F3E8E2] px-2 py-0.5 text-[9px] font-bold text-[#8C4A32] dark:bg-amber-900/50 dark:text-amber-200"
               >
                 {{ action.tag }}
               </span>
@@ -855,20 +864,20 @@ const goToPage = async (page) => {
           :initial="{ opacity: 0, y: 14 }"
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.4, delay: 0.18 }"
-          class="flex items-center justify-between rounded-[22px] bg-[#0B1105] px-6 py-4 text-white shadow-2xs will-change-transform"
+          class="flex items-center justify-between rounded-[22px] bg-[#1E2914] px-6 py-4 text-white shadow-2xs dark:border dark:border-slate-700/80 dark:bg-slate-800/95 will-change-transform"
         >
           <div>
-            <p class="text-[9.5px] font-bold tracking-[0.16em] text-[#D5EC96]">
-              ● SLOT TERSEDIA SAAT INI
+            <p class="text-[9.5px] font-bold tracking-[0.16em] text-[#D5EC96] dark:text-[#B5D85A]">
+              SLOT TERSEDIA SAAT INI
             </p>
-            <p class="mt-1 text-base font-extrabold tracking-tight">
+            <p class="mt-1 text-base font-extrabold tracking-tight text-white dark:text-slate-100">
               {{ formatAngka(totalFreeSlots) }} Slot Kosong
-              <span class="ml-1 text-xs font-medium text-white/70">
+              <span class="ml-1 text-xs font-medium text-slate-200 dark:text-slate-300">
                 ({{ occupancyPercentLabel }} terpakai)
               </span>
             </p>
           </div>
-          <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-[#D5EC96]">
+          <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-[#D5EC96] dark:bg-lime-900/50 dark:text-lime-200">
             <ParkingSquare :size="19" />
           </span>
         </motion.div>
@@ -880,17 +889,17 @@ const goToPage = async (page) => {
       :initial="{ opacity: 0, y: 16 }"
       :animate="{ opacity: 1, y: 0 }"
       :transition="{ duration: 0.42, delay: 0.2 }"
-      class="mt-7 rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs will-change-transform"
+      class="mt-7 rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
     >
-      <div class="flex flex-col justify-between gap-4 border-b border-[#E2E8F0] pb-5 sm:flex-row sm:items-center">
+      <div class="flex flex-col justify-between gap-4 border-b border-[#E2E8F0] pb-5 dark:border-slate-700/70 sm:flex-row sm:items-center">
         <div>
-          <h2 class="text-sm font-bold text-[#0F172A]">Log Aktivitas Terbaru</h2>
-          <p class="mt-0.5 text-[11px] text-[#64748B]">
+          <h2 class="text-sm font-bold text-[#0F172A] dark:text-slate-100">Log Aktivitas Terbaru</h2>
+          <p class="mt-0.5 text-[11px] text-[#64748B] dark:text-slate-300">
             Menampilkan maksimal 10 catatan aktivitas per halaman.
           </p>
         </div>
 
-        <div class="flex flex-wrap gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-1 text-[11px]">
+        <div class="flex flex-wrap gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-1 text-[11px] dark:border-slate-600 dark:bg-slate-900">
           <button
             v-for="tab in [
               { id: 'semua', label: 'Semua Log' },
@@ -904,7 +913,7 @@ const goToPage = async (page) => {
               'cursor-pointer rounded-full px-3.5 py-1 font-semibold transition-colors',
               activeLogFilter === tab.id
                 ? 'bg-olive text-white'
-                : 'text-[#64748B] hover:text-olive',
+                : 'text-[#64748B] hover:text-olive dark:text-slate-300 dark:hover:text-lime-200',
             ]"
           >
             {{ tab.label }}
@@ -915,7 +924,7 @@ const goToPage = async (page) => {
       <div class="mt-4 overflow-x-auto">
         <table class="w-full min-w-[780px] border-collapse text-left">
           <thead>
-            <tr class="border-b border-slate-100 text-[9.5px] font-bold tracking-wider text-[#94A3B8]">
+            <tr class="border-b border-slate-100 text-[9.5px] font-bold tracking-wider text-[#94A3B8] dark:border-slate-700/70 dark:text-slate-300">
               <th class="py-3 pr-4">WAKTU</th>
               <th class="py-3 pr-4">PENGGUNA</th>
               <th class="py-3 pr-4">KENDARAAN</th>
@@ -923,15 +932,15 @@ const goToPage = async (page) => {
               <th class="py-3 text-right">STATUS</th>
             </tr>
           </thead>
-          <tbody v-if="paginatedLogs.length > 0" class="divide-y divide-slate-100 text-[11.5px]">
+          <tbody v-if="paginatedLogs.length > 0" class="divide-y divide-slate-100 text-[11.5px] dark:divide-slate-700/70">
             <tr
               v-for="row in paginatedLogs"
               :key="row.id"
-              class="transition-colors hover:bg-[#F8FAFC]/80"
+              class="transition-colors hover:bg-[#F8FAFC]/80 dark:hover:bg-slate-700/40"
             >
               <td class="py-3.5 pr-4 align-middle">
-                <p class="text-[11px] font-bold text-[#0F172A]">{{ row.time }}</p>
-                <p v-if="row.ago" class="mt-0.5 text-[9.5px] text-[#94A3B8]">
+                <p class="text-[11px] font-bold text-[#0F172A] dark:text-slate-100">{{ row.time }}</p>
+                <p v-if="row.ago" class="mt-0.5 text-[9.5px] text-[#94A3B8] dark:text-slate-400">
                   {{ row.ago }}
                 </p>
               </td>
@@ -947,8 +956,8 @@ const goToPage = async (page) => {
                     {{ row.initials }}
                   </span>
                   <div>
-                    <p class="font-bold text-[#0F172A]">{{ row.user }}</p>
-                    <p class="text-[9.5px] capitalize text-[#94A3B8]">
+                    <p class="font-bold text-[#0F172A] dark:text-slate-100">{{ row.user }}</p>
+                    <p class="text-[9.5px] capitalize text-[#94A3B8] dark:text-slate-400">
                       {{ row.role }}
                     </p>
                   </div>
@@ -959,31 +968,31 @@ const goToPage = async (page) => {
                 <template v-if="row.plate || row.vehicle">
                   <span
                     v-if="row.plate"
-                    class="inline-block rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[#0F172A]"
+                    class="inline-block rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[#0F172A] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
                   >
                     {{ row.plate }}
                   </span>
-                  <p v-if="row.vehicle" class="mt-1 text-[10px] text-[#64748B]">
+                  <p v-if="row.vehicle" class="mt-1 text-[10px] text-[#64748B] dark:text-slate-300">
                     {{ row.vehicle }}
                   </p>
                 </template>
                 <span
                   v-else
-                  class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[9.5px] font-medium text-[#94A3B8]"
+                  class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[9.5px] font-medium text-[#94A3B8] dark:bg-slate-900 dark:text-slate-400"
                 >
                   -
                 </span>
               </td>
 
               <td class="py-3.5 pr-4 align-middle">
-                <p class="font-semibold text-[#0F172A]">{{ row.activity }}</p>
-                <p v-if="row.zone" class="mt-0.5 text-[10px] text-[#94A3B8]">
+                <p class="font-semibold text-[#0F172A] dark:text-slate-100">{{ row.activity }}</p>
+                <p v-if="row.zone" class="mt-0.5 text-[10px] text-[#94A3B8] dark:text-slate-400">
                   {{ row.zone }}
                 </p>
               </td>
 
               <td class="py-3.5 text-right align-middle">
-                <p v-if="row.amount" class="mb-1 text-[11px] font-bold text-[#0F172A]">
+                <p v-if="row.amount" class="mb-1 text-[11px] font-bold text-[#0F172A] dark:text-slate-100">
                   {{ row.amount }}
                 </p>
                 <span
@@ -999,7 +1008,7 @@ const goToPage = async (page) => {
           </tbody>
           <tbody v-else>
             <tr>
-              <td colspan="5" class="py-9 text-center text-[11.5px] text-[#64748B]">
+              <td colspan="5" class="py-9 text-center text-[11.5px] text-[#64748B] dark:text-slate-300">
                 {{
                   isLoading
                     ? 'Memuat log aktivitas...'
@@ -1012,10 +1021,10 @@ const goToPage = async (page) => {
       </div>
 
       <!-- Footer Tabel & Pagination (Maks 10 / halaman) -->
-      <div class="mt-5 flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-4 text-[11px] text-[#64748B] sm:flex-row">
+      <div class="mt-5 flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-4 text-[11px] text-[#64748B] dark:border-slate-700/70 dark:text-slate-300 sm:flex-row">
         <p>
-          Menampilkan <span class="font-bold text-[#0F172A]">{{ paginatedLogs.length }}</span> dari
-          <span class="font-bold text-[#0F172A]">{{ totalLogsCount }}</span> log aktivitas (maks. {{ LOGS_PER_PAGE }}/hal)
+          Menampilkan <span class="font-bold text-[#0F172A] dark:text-slate-100">{{ paginatedLogs.length }}</span> dari
+          <span class="font-bold text-[#0F172A] dark:text-slate-100">{{ totalLogsCount }}</span> log aktivitas (maks. {{ LOGS_PER_PAGE }}/hal)
         </p>
 
         <div class="flex items-center gap-1.5">
@@ -1023,7 +1032,7 @@ const goToPage = async (page) => {
             type="button"
             :disabled="currentPage <= 1 || isLoading"
             @click="goToPage(currentPage - 1)"
-            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] text-[#64748B] transition-colors hover:border-olive hover:text-olive disabled:cursor-not-allowed disabled:opacity-40"
+            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] text-[#64748B] transition-colors hover:border-olive hover:text-olive dark:border-slate-600 dark:text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronLeft :size="13" />
           </button>
@@ -1038,7 +1047,7 @@ const goToPage = async (page) => {
               'h-7 min-w-7 cursor-pointer rounded-full px-2.5 text-[10.5px] font-bold transition-colors',
               currentPage === p
                 ? 'bg-olive text-white'
-                : 'border border-[#E2E8F0] text-[#475569] hover:border-olive hover:text-olive',
+                : 'border border-[#E2E8F0] text-[#475569] hover:border-olive hover:text-olive dark:border-slate-600 dark:text-slate-200',
             ]"
           >
             {{ p }}
@@ -1048,7 +1057,7 @@ const goToPage = async (page) => {
             type="button"
             :disabled="currentPage >= lastPage || isLoading"
             @click="goToPage(currentPage + 1)"
-            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] text-[#64748B] transition-colors hover:border-olive hover:text-olive disabled:cursor-not-allowed disabled:opacity-40"
+            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] text-[#64748B] transition-colors hover:border-olive hover:text-olive dark:border-slate-600 dark:text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronRight :size="13" />
           </button>
@@ -1062,8 +1071,14 @@ const goToPage = async (page) => {
 .text-olive {
   color: #50631D;
 }
+.dark .text-olive {
+  color: #B5D85A;
+}
 .bg-olive {
   background-color: #50631D;
+}
+.dark .bg-olive {
+  background-color: #6D8729;
 }
 .bg-olive-dark {
   background-color: #161F00;

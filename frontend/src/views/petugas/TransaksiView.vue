@@ -458,25 +458,24 @@ onBeforeUnmount(() => {
           <p class="text-[10px] font-extrabold tracking-widest text-olive uppercase">
             OPERASIONAL POS • RIWAYAT &amp; STATUS
           </p>
-          <h1 class="mt-1 text-2xl font-extrabold text-[#0F172A]">
+          <h1 class="mt-1 text-2xl font-extrabold text-[#0F172A] dark:text-slate-100">
             Daftar Transaksi Parkir
           </h1>
-          <p class="mt-1 text-xs text-[#64748B]">
+          <p class="mt-1 text-xs text-[#64748B] dark:text-slate-300">
             Log komprehensif kendaraan masuk, durasi parkir, dan status penyelesaian pembayaran.
           </p>
         </div>
 
         <div class="flex items-center gap-2.5">
-          
-           <button
-          type="button"
-          @click="fetchTransactions"
-          :disabled="isLoading"
-          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-[11px] font-bold text-[#334155] transition-all duration-200 hover:border-olive hover:bg-[#F4F8EA] hover:text-olive active:scale-95 disabled:opacity-60"
-        >
-          <RefreshCw :size="12" :class="isLoading ? 'animate-spin' : ''" />
-          <span>{{ isLoading ? 'Memuat...' : 'Refresh' }}</span>
-        </button>
+          <button
+            type="button"
+            @click="fetchTransactions"
+            :disabled="isLoading"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-[11px] font-bold text-[#334155] transition-all duration-200 hover:border-olive hover:bg-[#F4F8EA] hover:text-olive active:scale-95 disabled:opacity-60 dark:hover:bg-slate-900 dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200"
+          >
+            <RefreshCw :size="12" :class="isLoading ? 'animate-spin' : ''" />
+            <span>{{ isLoading ? 'Memuat...' : 'Refresh' }}</span>
+          </button>
         </div>
       </div>
 
@@ -487,66 +486,66 @@ onBeforeUnmount(() => {
           isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
         ]"
       >
-        <div class="group rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md">
+        <div class="group rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md dark:border-slate-700/80 dark:bg-slate-800/90 dark:hover:border-[#94B83D]/60">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
               VOLUME TRANSAKSI
             </span>
-            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive transition-transform duration-300 group-hover:scale-110">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive transition-transform duration-300 group-hover:scale-110 dark:bg-lime-900/50 dark:text-[#B5D85A]">
               <FileSpreadsheet :size="15" />
             </span>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
-            <span class="text-3xl font-extrabold text-[#0F172A] transition-colors duration-200 group-hover:text-olive">
+            <span class="text-3xl font-extrabold text-[#0F172A] transition-colors duration-200 group-hover:text-olive dark:text-slate-100">
               {{ summaryStats.totalVolume }}
             </span>
-            <span class="text-xs text-[#64748B]">transaksi</span>
+            <span class="text-xs text-[#64748B] dark:text-slate-400">transaksi</span>
           </div>
-          <p class="mt-2.5 text-[11px] font-semibold text-[#475569]">
+          <p class="mt-2.5 text-[11px] font-semibold text-[#475569] dark:text-slate-300">
             <span class="text-olive">{{ summaryStats.aktifCount }} masuk</span> •
-            <span class="text-[#334155]">{{ summaryStats.selesaiCount }} selesai</span>
+            <span class="text-[#334155] dark:text-slate-200">{{ summaryStats.selesaiCount }} selesai</span>
           </p>
         </div>
 
-        <div class="group rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md">
+        <div class="group rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md dark:border-slate-700/80 dark:bg-slate-800/90 dark:hover:border-[#94B83D]/60">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
               TOTAL PENERIMAAN (SELESAI)
             </span>
-            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive transition-transform duration-300 group-hover:scale-110">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive transition-transform duration-300 group-hover:scale-110 dark:bg-lime-900/50 dark:text-[#B5D85A]">
               <Wallet :size="15" />
             </span>
           </div>
-          <p class="mt-3 text-2xl font-extrabold text-[#0F172A] transition-colors duration-200 group-hover:text-olive">
+          <p class="mt-3 text-2xl font-extrabold text-[#0F172A] transition-colors duration-200 group-hover:text-olive dark:text-slate-100">
             {{ formatRupiah(summaryStats.totalPenerimaan) }}
           </p>
           <div class="mt-2.5 flex items-center gap-2 text-[10px] font-bold">
-            <span class="rounded-md bg-[#F1F5F9] px-2 py-0.5 text-[#334155]">
+            <span class="rounded-md bg-[#F1F5F9] px-2 py-0.5 text-[#334155] dark:bg-slate-900 dark:text-slate-200">
               {{ summaryStats.selesaiCount }} Transaksi Keluar
             </span>
-            <span class="rounded-md bg-[#EAF6C9] px-2 py-0.5 text-[#3E4E14]">
+            <span class="rounded-md bg-[#EAF6C9] px-2 py-0.5 text-[#3E4E14] dark:bg-lime-900/50 dark:text-lime-200">
               Tercatat Sistem
             </span>
           </div>
         </div>
 
-        <div class="group rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md">
+        <div class="group rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md dark:border-slate-700/80 dark:bg-slate-800/90 dark:hover:border-[#94B83D]/60">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
               DURASI RATA-RATA
             </span>
-            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive transition-transform duration-300 group-hover:scale-110">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive transition-transform duration-300 group-hover:scale-110 dark:bg-lime-900/50 dark:text-[#B5D85A]">
               <Clock :size="15" />
             </span>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
-            <span class="text-3xl font-extrabold text-[#0F172A] transition-colors duration-200 group-hover:text-olive">
+            <span class="text-3xl font-extrabold text-[#0F172A] transition-colors duration-200 group-hover:text-olive dark:text-slate-100">
               {{ summaryStats.avgJam }}
             </span>
-            <span class="text-xs text-[#64748B]">jam / kendaraan</span>
+            <span class="text-xs text-[#64748B] dark:text-slate-400">jam / kendaraan</span>
           </div>
-          <p class="mt-2.5 text-[11px] text-[#64748B]">
-            Petugas aktif: <strong class="text-[#334155]">{{ petugasNama }}</strong>
+          <p class="mt-2.5 text-[11px] text-[#64748B] dark:text-slate-300">
+            Petugas aktif: <strong class="text-[#334155] dark:text-slate-100">{{ petugasNama }}</strong>
           </p>
         </div>
       </div>
@@ -554,25 +553,25 @@ onBeforeUnmount(() => {
       <!-- Bar Filter & Ekspor -->
       <section
         :class="[
-          'no-print mb-6 rounded-[24px] border border-[#E2E8F0] bg-white p-4 shadow-2xs transition-all duration-500 delay-100 ease-out',
+          'no-print mb-6 rounded-[24px] border border-[#E2E8F0] bg-white p-4 shadow-2xs transition-all duration-500 delay-100 ease-out dark:border-slate-700/80 dark:bg-slate-800/90',
           isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
         ]"
       >
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-1 flex-wrap items-center gap-2.5">
             <div class="relative min-w-[210px] flex-1 sm:max-w-xs">
-              <Search :size="14" class="absolute top-1/2 left-3.5 -translate-y-1/2 text-[#94A3B8]" />
+              <Search :size="14" class="absolute top-1/2 left-3.5 -translate-y-1/2 text-[#94A3B8] dark:text-slate-400" />
               <input
                 v-model="searchQuery"
                 type="text"
                 placeholder="Cari Plat Nomor / No Transaksi..."
-                class="w-full rounded-full border border-[#E2E8F0] bg-[#FAFBF9] py-2 pr-4 pl-9 text-xs text-[#0F172A] transition-all duration-200 focus:border-olive focus:bg-white focus:outline-none"
+                class="w-full rounded-full border border-[#E2E8F0] bg-[#FAFBF9] py-2 pr-4 pl-9 text-xs text-[#0F172A] transition-all duration-200 focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
               />
             </div>
 
             <select
               v-model="statusFilter"
-              class="cursor-pointer rounded-full border border-[#E2E8F0] bg-[#FAFBF9] px-4 py-2 text-xs font-semibold text-[#334155] transition-all duration-200 focus:border-olive focus:bg-white focus:outline-none"
+              class="cursor-pointer rounded-full border border-[#E2E8F0] bg-[#FAFBF9] px-4 py-2 text-xs font-semibold text-[#334155] transition-all duration-200 focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
             >
               <option value="semua">Semua Status</option>
               <option value="masuk">Masuk (Aktif)</option>
@@ -581,7 +580,7 @@ onBeforeUnmount(() => {
 
             <select
               v-model="areaFilter"
-              class="cursor-pointer rounded-full border border-[#E2E8F0] bg-[#FAFBF9] px-4 py-2 text-xs font-semibold text-[#334155] transition-all duration-200 focus:border-olive focus:bg-white focus:outline-none"
+              class="cursor-pointer rounded-full border border-[#E2E8F0] bg-[#FAFBF9] px-4 py-2 text-xs font-semibold text-[#334155] transition-all duration-200 focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
             >
               <option value="semua">Semua Area</option>
               <option v-for="area in areaOptions" :key="area" :value="area">
@@ -592,13 +591,13 @@ onBeforeUnmount(() => {
             <input
               v-model="dateFilter"
               type="date"
-              class="cursor-pointer rounded-full border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-1.5 text-xs font-semibold text-[#334155] transition-all duration-200 focus:border-olive focus:bg-white focus:outline-none"
+              class="cursor-pointer rounded-full border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-1.5 text-xs font-semibold text-[#334155] transition-all duration-200 focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
             />
 
             <button
               type="button"
               @click="resetFilters"
-              class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#475569] transition-all duration-200 hover:border-slate-300 hover:bg-slate-50 active:scale-95"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#475569] transition-all duration-200 hover:border-slate-300 hover:bg-slate-50 active:scale-95 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-800"
             >
               <RotateCcw :size="13" class="transition-transform duration-300 hover:-rotate-45" />
               <span>Reset Filter</span>
@@ -608,7 +607,7 @@ onBeforeUnmount(() => {
           <button
             type="button"
             @click="exportCsv"
-            class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#5A920A] px-4 py-2 text-xs font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#487607] hover:shadow-sm active:translate-y-0 active:scale-95"
+            class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#5A920A] px-4 py-2 text-xs font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#487607] hover:shadow-sm active:translate-y-0 active:scale-95 dark:bg-[#6D8729] dark:hover:bg-[#50631D]"
           >
             <Download :size="14" />
             <span>Ekspor CSV</span>
@@ -619,23 +618,23 @@ onBeforeUnmount(() => {
       <!-- Tabel Data Aktivitas Parkir -->
       <section
         :class="[
-          'no-print rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-all duration-500 delay-150 ease-out',
+          'no-print rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-all duration-500 delay-150 ease-out dark:border-slate-700/80 dark:bg-slate-800/90',
           isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
         ]"
       >
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-700/80">
           <div class="flex items-center gap-2.5">
-            <h2 class="text-base font-extrabold text-[#0F172A]">Data Aktivitas Parkir</h2>
-            <span class="rounded-full bg-[#F1F5F9] px-3 py-0.5 text-[11px] font-bold text-[#475569] transition-all duration-200">
+            <h2 class="text-base font-extrabold text-[#0F172A] dark:text-slate-100">Data Aktivitas Parkir</h2>
+            <span class="rounded-full bg-[#F1F5F9] px-3 py-0.5 text-[11px] font-bold text-[#475569] transition-all duration-200 dark:bg-slate-900 dark:text-slate-200">
               Menampilkan {{ paginatedRows.length }} baris
             </span>
           </div>
 
           <div class="flex items-center gap-2 text-xs">
-            <span class="text-[#94A3B8]">Sortir:</span>
+            <span class="text-[#94A3B8] dark:text-slate-400">Sortir:</span>
             <select
               v-model="sortBy"
-              class="cursor-pointer rounded-xl border border-transparent bg-transparent py-1 pr-2 pl-1 text-xs font-extrabold text-[#0F172A] transition-colors focus:border-[#E2E8F0] focus:bg-[#FAFBF9] focus:outline-none"
+              class="cursor-pointer rounded-xl border border-transparent bg-transparent py-1 pr-2 pl-1 text-xs font-extrabold text-[#0F172A] transition-colors focus:border-[#E2E8F0] focus:bg-[#FAFBF9] focus:outline-none dark:text-slate-100 dark:focus:border-slate-600 dark:focus:bg-slate-900"
             >
               <option value="terbaru">Terbaru Masuk</option>
               <option value="terlama">Terlama Masuk</option>
@@ -648,7 +647,7 @@ onBeforeUnmount(() => {
         <div class="mt-4 overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead>
-              <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase">
+              <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase dark:border-slate-700/80 dark:text-slate-400">
                 <th class="py-3 pr-3">NO TRANSAKSI</th>
                 <th class="py-3 px-3">PLAT NOMOR</th>
                 <th class="py-3 px-3">JENIS</th>
@@ -662,55 +661,55 @@ onBeforeUnmount(() => {
               </tr>
             </thead>
 
-            <TransitionGroup name="row-fade" tag="tbody" class="divide-y divide-slate-100">
+            <TransitionGroup name="row-fade" tag="tbody" class="divide-y divide-slate-100 dark:divide-slate-700/80">
               <tr
                 v-for="row in paginatedRows"
                 :key="row.idParkir"
-                class="transition-colors duration-200 hover:bg-[#FAFBF9]"
+                class="transition-colors duration-200 hover:bg-[#FAFBF9] dark:hover:bg-slate-900/60"
               >
                 <td class="py-3.5 pr-3 font-mono text-[11px] font-extrabold text-olive">
                   {{ row.noTiket }}
                 </td>
 
                 <td class="py-3.5 px-3">
-                  <span class="inline-block rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 font-mono text-[10.5px] font-extrabold leading-tight text-[#0F172A]">
+                  <span class="inline-block rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 font-mono text-[10.5px] font-extrabold leading-tight text-[#0F172A] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100">
                     {{ row.plat }}
                   </span>
                 </td>
 
                 <td class="py-3.5 px-3">
-                  <span class="inline-flex items-center gap-1.5 font-semibold text-[#334155]">
+                  <span class="inline-flex items-center gap-1.5 font-semibold text-[#334155] dark:text-slate-200">
                     <component :is="row.icon" :size="14" class="text-olive" />
                     <span>{{ row.jenisLabel }}</span>
                   </span>
                 </td>
 
-                <td class="py-3.5 px-3 font-bold text-[#0F172A]">
+                <td class="py-3.5 px-3 font-bold text-[#0F172A] dark:text-slate-100">
                   {{ row.areaNama }}
                 </td>
 
-                <td class="py-3.5 px-3 font-mono text-[11px] text-[#334155]">
+                <td class="py-3.5 px-3 font-mono text-[11px] text-[#334155] dark:text-slate-300">
                   {{ row.jamMasukText }}
                 </td>
 
-                <td class="py-3.5 px-3 font-mono text-[11px] text-[#64748B]">
+                <td class="py-3.5 px-3 font-mono text-[11px] text-[#64748B] dark:text-slate-400">
                   {{ row.jamKeluarText }}
                 </td>
 
                 <td
                   :class="[
                     'py-3.5 px-3 font-bold',
-                    row.isSelesai ? 'text-[#334155]' : 'text-olive',
+                    row.isSelesai ? 'text-[#334155] dark:text-slate-200' : 'text-olive',
                   ]"
                 >
                   {{ row.durasiText }}
                 </td>
 
                 <td class="py-3.5 px-3">
-                  <div class="font-extrabold text-[#0F172A]">
+                  <div class="font-extrabold text-[#0F172A] dark:text-slate-100">
                     {{ formatRupiah(row.biayaTotal) }}
                   </div>
-                  <div v-if="row.karcisHilang" class="text-[9.5px] font-semibold text-rose-600">
+                  <div v-if="row.karcisHilang" class="text-[9.5px] font-semibold text-rose-600 dark:text-rose-300">
                     Denda: {{ formatRupiah(row.biayaDenda) }}
                   </div>
                 </td>
@@ -718,16 +717,16 @@ onBeforeUnmount(() => {
                 <td class="py-3.5 px-3">
                   <span
                     v-if="row.isSelesai"
-                    class="inline-flex items-center gap-1.5 rounded-full bg-[#EAF6C9] px-2.5 py-1 text-[10.5px] font-extrabold text-[#3E4E14]"
+                    class="inline-flex items-center gap-1.5 rounded-full bg-[#EAF6C9] px-2.5 py-1 text-[10.5px] font-extrabold text-[#3E4E14] dark:bg-lime-900/50 dark:text-lime-200"
                   >
-                    <span class="h-1.5 w-1.5 rounded-full bg-[#5A920A]" />
+                    <span class="h-1.5 w-1.5 rounded-full bg-[#5A920A] dark:bg-[#B5D85A]" />
                     <span>Selesai</span>
                   </span>
                   <span
                     v-else
-                    class="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-2.5 py-1 text-[10.5px] font-extrabold text-[#475569]"
+                    class="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-2.5 py-1 text-[10.5px] font-extrabold text-[#475569] dark:bg-slate-900 dark:text-slate-300"
                   >
-                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-slate-500" />
+                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-slate-500 dark:bg-slate-400" />
                     <span>Masuk</span>
                   </span>
                 </td>
@@ -736,7 +735,7 @@ onBeforeUnmount(() => {
                   <button
                     type="button"
                     @click="openPrintModal(row)"
-                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-[10.5px] font-extrabold text-[#0F172A] transition-all duration-200 hover:-translate-y-0.5 hover:border-olive hover:bg-[#F3F8E4] active:translate-y-0 active:scale-95"
+                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-[10.5px] font-extrabold text-[#0F172A] transition-all duration-200 hover:-translate-y-0.5 hover:border-olive hover:bg-[#F3F8E4] active:translate-y-0 active:scale-95 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-[#94B83D] dark:hover:bg-slate-700/80"
                   >
                     <Receipt :size="12" class="text-olive" />
                     <span>{{ row.isSelesai ? 'Cetak Struk' : 'Cetak Karcis' }}</span>
@@ -745,7 +744,7 @@ onBeforeUnmount(() => {
               </tr>
 
               <tr v-if="!isLoading && paginatedRows.length === 0" key="empty-row">
-                <td colspan="10" class="py-10 text-center text-xs text-[#64748B]">
+                <td colspan="10" class="py-10 text-center text-xs text-[#64748B] dark:text-slate-300">
                   Tidak ada data transaksi yang sesuai dengan filter.
                 </td>
               </tr>
@@ -754,15 +753,15 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Footer Pagination -->
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs">
-          <span class="text-[#64748B]">{{ paginationRangeText }}</span>
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs dark:border-slate-700/80">
+          <span class="text-[#64748B] dark:text-slate-300">{{ paginationRangeText }}</span>
 
           <div class="flex items-center gap-1">
             <button
               type="button"
               :disabled="currentPage <= 1"
               @click="currentPage--"
-              class="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-bold text-[#334155] transition-all duration-150 hover:bg-slate-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+              class="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-bold text-[#334155] transition-all duration-150 hover:bg-slate-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               &lt;
             </button>
@@ -775,8 +774,8 @@ onBeforeUnmount(() => {
               :class="[
                 'cursor-pointer rounded-lg px-2.5 py-1 text-xs font-extrabold transition-all duration-150 active:scale-95',
                 currentPage === page
-                  ? 'bg-[#0F172A] text-white shadow-2xs'
-                  : 'border border-[#E2E8F0] bg-white text-[#334155] hover:bg-slate-50',
+                  ? 'bg-[#0F172A] text-white shadow-2xs dark:bg-[#6D8729]'
+                  : 'border border-[#E2E8F0] bg-white text-[#334155] hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700',
               ]"
             >
               {{ page }}
@@ -786,7 +785,7 @@ onBeforeUnmount(() => {
               type="button"
               :disabled="currentPage >= totalPages"
               @click="currentPage++"
-              class="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-bold text-[#334155] transition-all duration-150 hover:bg-slate-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+              class="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-bold text-[#334155] transition-all duration-150 hover:bg-slate-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               &gt;
             </button>
@@ -798,15 +797,15 @@ onBeforeUnmount(() => {
       <Transition name="modal-pop">
         <div
           v-if="activePrintTicket"
-          class="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-2xs"
+          class="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-2xs dark:bg-slate-950/65"
         >
-          <div class="modal-card w-full max-w-sm rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="modal-card w-full max-w-sm rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-800">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-700/80">
               <div>
                 <p class="text-[10px] font-extrabold tracking-wider text-olive uppercase">
                   CETAK ULANG THERMAL
                 </p>
-                <h3 class="text-sm font-extrabold text-[#0F172A]">
+                <h3 class="text-sm font-extrabold text-[#0F172A] dark:text-slate-100">
                   {{ activePrintTicket.isSelesai ? 'Struk Keluar' : 'Karcis Masuk' }} •
                   {{ activePrintTicket.noTiket }}
                 </h3>
@@ -814,7 +813,7 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 @click="activePrintTicket = null"
-                class="cursor-pointer rounded-full p-1.5 text-[#64748B] transition-colors hover:bg-slate-100 hover:text-[#0F172A]"
+                class="cursor-pointer rounded-full p-1.5 text-[#64748B] transition-colors hover:bg-slate-100 hover:text-[#0F172A] dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
               >
                 <X :size="16" />
               </button>
@@ -860,7 +859,7 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 @click="printActiveTicketNow"
-                class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#5A920A] px-4 py-2.5 text-xs font-extrabold text-white transition-all duration-200 hover:bg-[#487607] active:scale-95"
+                class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#5A920A] px-4 py-2.5 text-xs font-extrabold text-white transition-all duration-200 hover:bg-[#487607] active:scale-95 dark:bg-[#6D8729] dark:hover:bg-[#50631D]"
               >
                 <Printer :size="14" />
                 <span>Cetak Sekarang</span>
@@ -868,7 +867,7 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 @click="activePrintTicket = null"
-                class="cursor-pointer rounded-full border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs font-bold text-[#475569] transition-colors hover:bg-slate-50 active:scale-95"
+                class="cursor-pointer rounded-full border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs font-bold text-[#475569] transition-colors hover:bg-slate-50 active:scale-95 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 Tutup
               </button>
@@ -919,8 +918,14 @@ onBeforeUnmount(() => {
 .text-olive {
   color: #50631D;
 }
+.dark .text-olive {
+  color: #B5D85A;
+}
 .bg-olive {
   background-color: #50631D;
+}
+.dark .bg-olive {
+  background-color: #6D8729;
 }
 
 .print-area {

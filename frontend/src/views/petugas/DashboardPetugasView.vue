@@ -270,18 +270,18 @@ const zonaCards = computed(() =>
     const percent = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0
 
     let badgeText = `Sisa ${sisa}`
-    let badgeCls = 'bg-[#F1F5F9] text-[#334155]'
-    let dotCls = 'bg-slate-500'
-    let barCls = 'bg-[#50631D]'
+    let badgeCls = 'bg-[#F1F5F9] text-[#334155] dark:bg-slate-900 dark:text-slate-200'
+    let dotCls = 'bg-slate-500 dark:bg-slate-400'
+    let barCls = 'bg-[#50631D] dark:bg-[#6D8729]'
 
     if (percent >= 85) {
       badgeText = 'Hampir Penuh'
-      badgeCls = 'bg-rose-100 text-rose-700'
+      badgeCls = 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-200'
       dotCls = 'bg-rose-600'
       barCls = 'bg-rose-600'
     } else if (percent >= 75) {
       badgeText = 'Ramai'
-      badgeCls = 'bg-amber-100 text-amber-800'
+      badgeCls = 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200'
       dotCls = 'bg-amber-500'
       barCls = 'bg-olive'
     }
@@ -347,27 +347,27 @@ const recentActiveVehicles = computed(() =>
       :initial="{ opacity: 0, y: 10 }"
       :animate="{ opacity: 1, y: 0 }"
       :transition="{ duration: 0.35 }"
-      class="flex flex-col justify-between gap-4 rounded-[24px] border border-[#E2E8F0] bg-white px-6 py-4 shadow-2xs sm:flex-row sm:items-center will-change-transform"
+      class="flex flex-col justify-between gap-4 rounded-[24px] border border-[#E2E8F0] bg-white px-6 py-4 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90 sm:flex-row sm:items-center will-change-transform"
     >
       <div class="flex items-center gap-3.5">
         <div class="relative">
-          <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EAF6C9] text-sm font-extrabold text-olive">
+          <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EAF6C9] text-sm font-extrabold text-olive dark:bg-lime-900/50 dark:text-[#B5D85A]">
             {{ petugasInitials }}
           </span>
           <span
-            class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"
+            class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 dark:border-slate-800"
             title="Shift Aktif"
           />
         </div>
 
         <div>
-          <h1 class="text-base font-extrabold tracking-tight text-[#0F172A] sm:text-lg">
+          <h1 class="text-base font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100 sm:text-lg">
             Petugas Gerbang
           </h1>
-          <p class="mt-0.5 text-[11px] text-[#64748B]">
-            <span class="font-semibold text-[#334155]">{{ petugasDisplayName }}</span>
-            <span class="mx-1.5 text-[#CBD5E1]">•</span>
-            <span class="font-mono text-[10.5px] text-[#64748B]">
+          <p class="mt-0.5 text-[11px] text-[#64748B] dark:text-slate-300">
+            <span class="font-semibold text-[#334155] dark:text-slate-100">{{ petugasDisplayName }}</span>
+            <span class="mx-1.5 text-[#CBD5E1] dark:text-slate-600">•</span>
+            <span class="font-mono text-[10.5px] text-[#64748B] dark:text-slate-400">
               ID-OP: {{ operatorBadgeCode }}
             </span>
           </p>
@@ -375,14 +375,14 @@ const recentActiveVehicles = computed(() =>
       </div>
 
       <div class="flex items-center gap-2.5 self-start sm:self-auto">
-        <span class="hidden text-[10.5px] text-[#94A3B8] md:inline">
+        <span class="hidden text-[10.5px] text-[#94A3B8] dark:text-slate-400 md:inline">
           Sinkron: {{ lastSyncLabel }}
         </span>
         <button
           type="button"
           @click="fetchPetugasDashboard"
           :disabled="isLoading"
-          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-[11px] font-bold text-[#334155] transition-colors hover:border-olive hover:bg-[#F4F8EA] hover:text-olive disabled:opacity-60"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-[11px] font-bold text-[#334155] transition-colors hover:border-olive hover:bg-[#F4F8EA] hover:text-olive disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:hover:bg-slate-900 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200"
         >
           <RefreshCw :size="13" :class="isLoading ? 'animate-spin' : ''" />
           <span>{{ isLoading ? 'Memuat...' : 'Refresh' }}</span>
@@ -392,7 +392,7 @@ const recentActiveVehicles = computed(() =>
 
     <p
       v-if="fetchError"
-      class="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+      class="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-800/70 dark:bg-rose-900/40 dark:text-rose-200"
     >
       {{ fetchError }}
     </p>
@@ -403,33 +403,33 @@ const recentActiveVehicles = computed(() =>
         :initial="{ opacity: 0, y: 12 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.34, delay: 0.04 }"
-        class="rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xs will-change-transform"
+        class="rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div class="flex items-center justify-between">
-          <span class="text-[9.5px] font-bold tracking-wider text-[#94A3B8]">
+          <span class="text-[9.5px] font-bold tracking-wider text-[#94A3B8] dark:text-slate-400">
             TERPARKIR AKTIF
           </span>
-          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F8FAFC] text-[#64748B]">
+          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F8FAFC] text-[#64748B] dark:bg-slate-900 dark:text-slate-300">
             <CarFront :size="15" />
           </span>
         </div>
 
         <div class="mt-3 flex items-baseline gap-1.5">
-          <p class="text-2xl font-extrabold tracking-tight text-[#0F172A]">
+          <p class="text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100">
             {{ formatAngka(activeParkirList.length) }}
           </p>
-          <span class="text-xs font-medium text-[#64748B]">unit</span>
+          <span class="text-xs font-medium text-[#64748B] dark:text-slate-400">unit</span>
         </div>
 
         <div class="mt-4">
-          <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+          <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9] dark:bg-slate-700/80">
             <div
               class="h-full rounded-full bg-olive transition-all duration-500"
               :style="{ width: `${okupansiPersen}%` }"
             />
           </div>
           <div class="mt-2 flex items-center justify-between text-[10.5px]">
-            <span class="text-[#64748B]">Okupansi Total</span>
+            <span class="text-[#64748B] dark:text-slate-300">Okupansi Total</span>
             <span class="font-bold text-olive">{{ okupansiPersen }}%</span>
           </div>
         </div>
@@ -439,13 +439,13 @@ const recentActiveVehicles = computed(() =>
         :initial="{ opacity: 0, y: 12 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.34, delay: 0.08 }"
-        class="rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xs will-change-transform"
+        class="rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div class="flex items-center justify-between">
-          <span class="text-[9.5px] font-bold tracking-wider text-[#94A3B8]">
+          <span class="text-[9.5px] font-bold tracking-wider text-[#94A3B8] dark:text-slate-400">
             SLOT KOSONG
           </span>
-          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EAF6C9] text-xs font-extrabold text-olive">
+          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EAF6C9] text-xs font-extrabold text-olive dark:bg-lime-900/50 dark:text-[#B5D85A]">
             P
           </span>
         </div>
@@ -454,12 +454,12 @@ const recentActiveVehicles = computed(() =>
           <p class="text-2xl font-extrabold tracking-tight text-olive">
             {{ formatAngka(totalSlotKosong) }}
           </p>
-          <span class="text-xs font-medium text-[#64748B]">bays</span>
+          <span class="text-xs font-medium text-[#64748B] dark:text-slate-400">bays</span>
         </div>
 
         <div class="mt-4">
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#EAF6C9]/80 px-3 py-1 text-[10px] font-bold text-[#3E4E14]">
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#EAF6C9]/80 px-3 py-1 text-[10px] font-bold text-[#3E4E14] dark:bg-lime-900/50 dark:text-lime-200">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
             {{ okupansiPersen >= 85 ? 'Kapasitas Padat' : 'Kapasitas Normal • Lancar' }}
           </span>
         </div>
@@ -469,26 +469,26 @@ const recentActiveVehicles = computed(() =>
         :initial="{ opacity: 0, y: 12 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.34, delay: 0.12 }"
-        class="rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xs will-change-transform"
+        class="rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div class="flex items-center justify-between">
-          <span class="text-[9.5px] font-bold tracking-wider text-[#94A3B8]">
+          <span class="text-[9.5px] font-bold tracking-wider text-[#94A3B8] dark:text-slate-400">
             KELUAR HARI INI
           </span>
-          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F8FAFC] text-[#64748B]">
+          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F8FAFC] text-[#64748B] dark:bg-slate-900 dark:text-slate-300">
             <LogOut :size="15" />
           </span>
         </div>
 
         <div class="mt-3 flex items-baseline gap-1.5">
-          <p class="text-2xl font-extrabold tracking-tight text-[#0F172A]">
+          <p class="text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100">
             {{ formatAngka(keluarHariIniList.length) }}
           </p>
-          <span class="text-xs font-medium text-[#64748B]">kendaraan</span>
+          <span class="text-xs font-medium text-[#64748B] dark:text-slate-400">kendaraan</span>
         </div>
 
         <div class="mt-4">
-          <span class="inline-flex items-center gap-1 rounded-full bg-[#F4F8EA] px-3 py-1 text-[10px] font-bold text-olive">
+          <span class="inline-flex items-center gap-1 rounded-full bg-[#F4F8EA] px-3 py-1 text-[10px] font-bold text-olive dark:bg-lime-900/40 dark:text-lime-200">
             <CheckCircle2 :size="11" />
             Transaksi Selesai Hari Ini
           </span>
@@ -499,25 +499,25 @@ const recentActiveVehicles = computed(() =>
         :initial="{ opacity: 0, y: 12 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.34, delay: 0.16 }"
-        class="rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xs will-change-transform"
+        class="rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div class="flex items-center justify-between">
-          <span class="text-[9.5px] font-bold tracking-wider text-[#94A3B8]">
+          <span class="text-[9.5px] font-bold tracking-wider text-[#94A3B8] dark:text-slate-400">
             PENDAPATAN
           </span>
-          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3E8E2] text-[#8C4A32]">
+          <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3E8E2] text-[#8C4A32] dark:bg-amber-900/50 dark:text-amber-200">
             <Wallet :size="15" />
           </span>
         </div>
 
         <div class="mt-3">
-          <p class="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
+          <p class="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100 sm:text-2xl">
             {{ formatRupiah(pendapatanHariIni) }}
           </p>
         </div>
 
         <div class="mt-4 flex items-center justify-between gap-2 text-[10px]">
-          <span class="font-medium text-[#64748B]">Shift Hari Ini</span>
+          <span class="font-medium text-[#64748B] dark:text-slate-300">Shift Hari Ini</span>
           <button
             type="button"
             @click="goToDaftarTransaksi"
@@ -535,21 +535,21 @@ const recentActiveVehicles = computed(() =>
         :initial="{ opacity: 0, y: 14 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.38, delay: 0.18 }"
-        class="flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs will-change-transform"
+        class="flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#EAF6C9] px-3 py-1 text-[10px] font-bold text-[#3E4E14]">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#EAF6C9] px-3 py-1 text-[10px] font-bold text-[#3E4E14] dark:bg-lime-900/50 dark:text-lime-200">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
               Kamera LPR &amp; Sensor Aktif
             </span>
-            <kbd class="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[10px] font-bold text-[#64748B]">
+            <kbd class="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[10px] font-bold text-[#64748B] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300">
               F1
             </kbd>
           </div>
 
-          <h2 class="mt-4 text-lg font-extrabold text-[#0F172A]">Parkir Masuk</h2>
-          <p class="mt-1.5 text-xs leading-relaxed text-[#64748B]">
+          <h2 class="mt-4 text-lg font-extrabold text-[#0F172A] dark:text-slate-100">Parkir Masuk</h2>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#64748B] dark:text-slate-300">
             Catat kendaraan masuk, verifikasi plat nomor serta ketersediaan area parkir, dan terbitkan tiket masuk secara langsung.
           </p>
         </div>
@@ -564,8 +564,8 @@ const recentActiveVehicles = computed(() =>
             <span>Proses Masuk</span>
             <ArrowRight :size="14" />
           </button>
-          <span class="text-[10.5px] text-[#94A3B8]">
-            Tekan <kbd class="font-mono font-bold text-[#475569]">[F1]</kbd> untuk aksi instan
+          <span class="text-[10.5px] text-[#94A3B8] dark:text-slate-400">
+            Tekan <kbd class="font-mono font-bold text-[#475569] dark:text-slate-200">[F1]</kbd> untuk aksi instan
           </span>
         </div>
       </motion.section>
@@ -574,21 +574,21 @@ const recentActiveVehicles = computed(() =>
         :initial="{ opacity: 0, y: 14 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.38, delay: 0.22 }"
-        class="flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs will-change-transform"
+        class="flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-[10px] font-bold text-sky-700">
-              <span class="h-1.5 w-1.5 rounded-full bg-sky-500" />
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-[10px] font-bold text-sky-700 dark:bg-sky-900/50 dark:text-sky-200">
+              <span class="h-1.5 w-1.5 rounded-full bg-sky-500 dark:bg-sky-400" />
               Scanner Optik &amp; RFID Siap
             </span>
-            <kbd class="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[10px] font-bold text-[#64748B]">
+            <kbd class="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[10px] font-bold text-[#64748B] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300">
               F2
             </kbd>
           </div>
 
-          <h2 class="mt-4 text-lg font-extrabold text-[#0F172A]">Parkir Keluar &amp; Scan</h2>
-          <p class="mt-1.5 text-xs leading-relaxed text-[#64748B]">
+          <h2 class="mt-4 text-lg font-extrabold text-[#0F172A] dark:text-slate-100">Parkir Keluar &amp; Scan</h2>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#64748B] dark:text-slate-300">
             Proses kendaraan keluar berdasarkan plat nomor atau ID transaksi, hitung durasi, tarif, serta denda karcis hilang otomatis.
           </p>
         </div>
@@ -597,14 +597,14 @@ const recentActiveVehicles = computed(() =>
           <button
             type="button"
             @click="goToParkirKeluar"
-            class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0F172A] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1E293B]"
+            class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0F172A] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1E293B] dark:bg-[#6D8729] dark:hover:bg-[#50631D]"
           >
             <QrCode :size="15" />
             <span>Proses Keluar</span>
             <ArrowRight :size="14" />
           </button>
-          <p class="mt-2 text-[10.5px] text-[#94A3B8]">
-            Tekan <kbd class="font-mono font-bold text-[#475569]">[F2]</kbd> untuk pembacaan scanner
+          <p class="mt-2 text-[10.5px] text-[#94A3B8] dark:text-slate-400">
+            Tekan <kbd class="font-mono font-bold text-[#475569] dark:text-slate-200">[F2]</kbd> untuk pembacaan scanner
           </p>
         </div>
       </motion.section>
@@ -615,18 +615,18 @@ const recentActiveVehicles = computed(() =>
       :initial="{ opacity: 0, y: 16 }"
       :animate="{ opacity: 1, y: 0 }"
       :transition="{ duration: 0.4, delay: 0.26 }"
-      class="mt-6 rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs will-change-transform"
+      class="mt-6 rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
     >
       <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
-          <h2 class="text-base font-extrabold text-[#0F172A]">Ringkasan Slot Per Area</h2>
-          <p class="text-[11px] text-[#64748B]">
+          <h2 class="text-base font-extrabold text-[#0F172A] dark:text-slate-100">Ringkasan Slot Per Area</h2>
+          <p class="text-[11px] text-[#64748B] dark:text-slate-300">
             Menampilkan maksimal {{ MAX_DASHBOARD_AREAS }} area dari {{ zonaCards.length }} zona terdaftar secara real-time
           </p>
         </div>
 
         <div class="flex items-center gap-3 text-[11px]">
-          <span class="font-bold text-[#475569]">
+          <span class="font-bold text-[#475569] dark:text-slate-200">
             Total Kapasitas: {{ formatAngka(totalKapasitas) }} Slot
           </span>
           <button
@@ -644,33 +644,33 @@ const recentActiveVehicles = computed(() =>
         <div
           v-for="zona in displayedZonaCards"
           :key="zona.id"
-          class="flex flex-col justify-between rounded-[20px] border border-[#E2E8F0] bg-[#FAFBF9] p-4"
+          class="flex flex-col justify-between rounded-[20px] border border-[#E2E8F0] bg-[#FAFBF9] p-4 dark:border-slate-700/80 dark:bg-slate-900"
         >
           <div>
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span :class="['h-2 w-2 rounded-full', zona.dotCls]" />
-                <span class="text-xs font-extrabold text-[#0F172A]">{{ zona.name }}</span>
+                <span class="text-xs font-extrabold text-[#0F172A] dark:text-slate-100">{{ zona.name }}</span>
               </div>
               <span :class="['rounded-full px-2.5 py-0.5 text-[9.5px] font-bold', zona.badgeCls]">
                 {{ zona.badgeText }}
               </span>
             </div>
-            <p class="mt-1 line-clamp-1 text-[10.5px] text-[#64748B]">
+            <p class="mt-1 line-clamp-1 text-[10.5px] text-[#64748B] dark:text-slate-400">
               {{ zona.subtitle }}
             </p>
           </div>
 
           <div class="mt-4">
             <div class="flex items-baseline justify-between">
-              <p class="text-base font-extrabold text-[#0F172A]">
+              <p class="text-base font-extrabold text-[#0F172A] dark:text-slate-100">
                 {{ zona.used }}
-                <span class="text-[11px] font-normal text-[#94A3B8]">/ {{ zona.total }} bay</span>
+                <span class="text-[11px] font-normal text-[#94A3B8] dark:text-slate-400">/ {{ zona.total }} bay</span>
               </p>
-              <span class="text-[11px] font-bold text-[#475569]">{{ zona.percent }}%</span>
+              <span class="text-[11px] font-bold text-[#475569] dark:text-slate-200">{{ zona.percent }}%</span>
             </div>
 
-            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0] dark:bg-slate-700/80">
               <div
                 :class="['h-full rounded-full transition-all duration-500', zona.barCls]"
                 :style="{ width: `${zona.percent}%` }"
@@ -682,7 +682,7 @@ const recentActiveVehicles = computed(() =>
 
       <div
         v-else
-        class="mt-5 rounded-2xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] px-4 py-7 text-center text-xs text-[#64748B]"
+        class="mt-5 rounded-2xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] px-4 py-7 text-center text-xs text-[#64748B] dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-300"
       >
         {{ isLoading ? 'Memuat data zona parkir...' : 'Data zona parkir belum tersedia.' }}
       </div>
@@ -694,18 +694,18 @@ const recentActiveVehicles = computed(() =>
         :initial="{ opacity: 0, y: 16 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.42, delay: 0.3 }"
-        class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs will-change-transform"
+        class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
-        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-4 dark:border-slate-700/80">
           <div class="flex items-center gap-2.5">
-            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EAF6C9] text-olive">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EAF6C9] text-olive dark:bg-lime-900/50 dark:text-[#B5D85A]">
               <ParkingCircle :size="16" />
             </span>
             <div>
-              <h3 class="text-sm font-extrabold text-[#0F172A]">
+              <h3 class="text-sm font-extrabold text-[#0F172A] dark:text-slate-100">
                 Kendaraan Sedang Terparkir
               </h3>
-              <p class="text-[10.5px] text-[#64748B]">
+              <p class="text-[10.5px] text-[#64748B] dark:text-slate-300">
                 Unit aktif yang siap diproses saat keluar gerbang
               </p>
             </div>
@@ -720,23 +720,23 @@ const recentActiveVehicles = computed(() =>
           </button>
         </div>
 
-        <div v-if="recentActiveVehicles.length > 0" class="mt-4 divide-y divide-slate-100">
+        <div v-if="recentActiveVehicles.length > 0" class="mt-4 divide-y divide-slate-100 dark:divide-slate-700/80">
           <div
             v-for="item in recentActiveVehicles"
             :key="item.id"
             class="flex items-center justify-between gap-3 py-3 text-xs"
           >
             <div class="flex items-center gap-3">
-              <span class="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#0F172A]">
+              <span class="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#0F172A] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100">
                 {{ item.plat }}
               </span>
               <div>
-                <p class="font-bold text-[#0F172A]">{{ item.area }}</p>
-                <p class="text-[10px] text-[#64748B]">{{ item.jenis }}</p>
+                <p class="font-bold text-[#0F172A] dark:text-slate-100">{{ item.area }}</p>
+                <p class="text-[10px] text-[#64748B] dark:text-slate-400">{{ item.jenis }}</p>
               </div>
             </div>
 
-            <div class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#475569]">
+            <div class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#475569] dark:text-slate-300">
               <Clock :size="12" class="text-olive" />
               <span>Masuk {{ item.jamMasuk }}</span>
             </div>
@@ -745,7 +745,7 @@ const recentActiveVehicles = computed(() =>
 
         <div
           v-else
-          class="mt-4 rounded-2xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] px-4 py-7 text-center text-xs text-[#64748B]"
+          class="mt-4 rounded-2xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] px-4 py-7 text-center text-xs text-[#64748B] dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-300"
         >
           Tidak ada kendaraan yang sedang parkir saat ini.
         </div>
@@ -755,18 +755,18 @@ const recentActiveVehicles = computed(() =>
         :initial="{ opacity: 0, y: 16 }"
         :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.42, delay: 0.34 }"
-        class="flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs will-change-transform"
+        class="flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
       >
         <div>
-          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-4">
-            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3E8E2] text-[#8C4A32]">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-4 dark:border-slate-700/80">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3E8E2] text-[#8C4A32] dark:bg-amber-900/50 dark:text-amber-200">
               <TicketX :size="16" />
             </span>
             <div>
-              <h3 class="text-sm font-extrabold text-[#0F172A]">
+              <h3 class="text-sm font-extrabold text-[#0F172A] dark:text-slate-100">
                 Tarif &amp; Denda Karcis Hilang
               </h3>
-              <p class="text-[10.5px] text-[#64748B]">
+              <p class="text-[10.5px] text-[#64748B] dark:text-slate-300">
                 Aturan billing aktif yang dipakai kasir keluar
               </p>
             </div>
@@ -776,31 +776,31 @@ const recentActiveVehicles = computed(() =>
             <div
               v-for="tarif in tarifsRaw"
               :key="tarif.id_tarif"
-              class="flex items-center justify-between rounded-xl bg-[#F8FAFC] px-3.5 py-2"
+              class="flex items-center justify-between rounded-xl bg-[#F8FAFC] px-3.5 py-2 dark:bg-slate-900"
             >
-              <span class="font-semibold capitalize text-[#334155]">
+              <span class="font-semibold capitalize text-[#334155] dark:text-slate-200">
                 {{ tarif.jenis_kendaraan }}
               </span>
-              <span class="font-extrabold text-[#0F172A]">
+              <span class="font-extrabold text-[#0F172A] dark:text-slate-100">
                 {{ formatRupiah(tarif.tarif_per_jam) }} / jam
               </span>
             </div>
           </div>
 
-          <div class="mt-4 rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] p-3.5">
+          <div class="mt-4 rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] p-3.5 dark:border-slate-700/80 dark:bg-slate-900">
             <div class="flex items-center justify-between text-[11px]">
-              <span class="font-bold text-[#0F172A]">Denda Karcis Hilang</span>
-              <span class="rounded-full bg-[#EAF6C9] px-2.5 py-0.5 text-[9.5px] font-bold uppercase text-[#3E4E14]">
+              <span class="font-bold text-[#0F172A] dark:text-slate-100">Denda Karcis Hilang</span>
+              <span class="rounded-full bg-[#EAF6C9] px-2.5 py-0.5 text-[9.5px] font-bold uppercase text-[#3E4E14] dark:bg-lime-900/50 dark:text-lime-200">
                 {{ dendaConfig?.skema_denda || 'tambahan' }}
               </span>
             </div>
-            <p class="mt-1 text-base font-extrabold text-[#8C4A32]">
+            <p class="mt-1 text-base font-extrabold text-[#8C4A32] dark:text-amber-300">
               {{ formatRupiah(dendaConfig?.denda_karcis_hilang ?? 25000) }}
             </p>
           </div>
         </div>
 
-        <p class="mt-4 flex items-center gap-1.5 text-[10.5px] text-[#64748B]">
+        <p class="mt-4 flex items-center gap-1.5 text-[10.5px] text-[#64748B] dark:text-slate-300">
           <ShieldCheck :size="13" class="shrink-0 text-olive" />
           <span>Pastikan plat nomor dan kondisi karcis diperiksa sebelum konfirmasi keluar.</span>
         </p>
@@ -813,10 +813,19 @@ const recentActiveVehicles = computed(() =>
 .text-olive {
   color: #50631D;
 }
+.dark .text-olive {
+  color: #B5D85A;
+}
 .bg-olive {
   background-color: #50631D;
 }
+.dark .bg-olive {
+  background-color: #6D8729;
+}
 .bg-olive-dark {
   background-color: #161F00;
+}
+.dark .bg-olive-dark {
+  background-color: #50631D;
 }
 </style>

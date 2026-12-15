@@ -49,7 +49,7 @@ const menuGroups = [
     id: 'admin-group',
     title: 'ADMIN WORKSPACE',
     badge: 'Admin',
-    badgeClass: 'bg-[#161F00] text-white',
+    badgeClass: 'bg-[#161F00] text-white dark:bg-slate-700 dark:text-slate-100',
     allowedRoles: ['admin'],
     items: [
       { id: 'dashboard-admin', label: 'Dashboard Admin', to: '/admin/dashboard', icon: LayoutGrid },
@@ -64,7 +64,7 @@ const menuGroups = [
     id: 'petugas-group',
     title: 'OPERASIONAL',
     badge: 'Petugas',
-    badgeClass: 'bg-[#D5EC96] text-[#50631D]',
+    badgeClass: 'bg-[#D5EC96] text-[#50631D] dark:bg-lime-900/50 dark:text-lime-200',
     allowedRoles: ['petugas'],
     items: [
       { id: 'dashboard-petugas', label: 'Dashboard Petugas', to: '/petugas/dashboard', icon: ClipboardList },
@@ -78,7 +78,7 @@ const menuGroups = [
     id: 'owner-group',
     title: 'EXECUTIVE',
     badge: 'Owner',
-    badgeClass: 'bg-[#F3E8E2] text-[#8C4A32]',
+    badgeClass: 'bg-[#F3E8E2] text-[#8C4A32] dark:bg-amber-900/50 dark:text-amber-200',
     allowedRoles: ['owner'],
     items: [
       { id: 'dashboard-owner', label: 'Dashboard Owner', to: '/owner/dashboard', icon: TrendingUp },
@@ -203,13 +203,13 @@ onBeforeUnmount(() => {
     <div
       v-if="mobileOpen"
       @click="emit('close-mobile')"
-      class="fixed inset-0 z-40 bg-slate-900/35 backdrop-blur-xs lg:hidden"
+      class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs dark:bg-slate-950/65 lg:hidden"
     />
   </Transition>
 
   <aside
     :class="[
-      'fixed inset-y-0 left-0 z-50 flex h-screen flex-col border-r border-[#E2E8F0] bg-[#FFFFFF] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:translate-x-0',
+      'fixed inset-y-0 left-0 z-50 flex h-screen flex-col border-r border-[#E2E8F0] bg-[#FFFFFF] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-slate-700/80 dark:bg-slate-800/95 lg:sticky lg:top-0 lg:translate-x-0',
       collapsed ? 'lg:w-[80px]' : 'lg:w-[272px]',
       mobileOpen ? 'w-[272px] translate-x-0' : 'w-[272px] -translate-x-full',
     ]"
@@ -217,7 +217,7 @@ onBeforeUnmount(() => {
     <!-- Header Brand -->
     <div
       :class="[
-        'flex h-[65px] shrink-0 items-center border-b border-[#E2E8F0] px-4',
+        'flex h-[65px] shrink-0 items-center border-b border-[#E2E8F0] px-4 dark:border-slate-700/80',
         collapsed ? 'lg:justify-center lg:px-2' : 'justify-between gap-2',
       ]"
     >
@@ -227,21 +227,21 @@ onBeforeUnmount(() => {
           collapsed ? 'lg:justify-center' : 'gap-2.5',
         ]"
       >
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D5EC96] text-olive">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D5EC96] text-olive dark:bg-lime-900/50 dark:text-[#B5D85A]">
           <Car :size="24" />
         </span>
         <div v-if="!collapsed" class="min-w-0">
-          <p class="truncate text-[13px] font-extrabold tracking-tight text-[#0F172A]">
-            Park<span class="text-olive">Flow</span>
+          <p class="truncate text-[13px] font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100">
+            Park<span class="text-olive dark:text-[#B5D85A]">Flow</span>
           </p>
-          <p class="truncate text-[9.5px] text-[#94A3B8]">Smart Parking</p>
+          <p class="truncate text-[9.5px] text-[#94A3B8] dark:text-slate-400">Smart Parking</p>
         </div>
       </div>
 
       <button
         type="button"
         @click="emit('close-mobile')"
-        class="rounded-xl p-1.5 text-[#64748B] hover:text-olive lg:hidden"
+        class="rounded-xl p-1.5 text-[#64748B] hover:text-olive dark:text-slate-300 dark:hover:text-lime-200 lg:hidden"
       >
         <X :size="16" />
       </button>
@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
     >
       <div
         v-if="lockedToast && !collapsed"
-        class="mx-4 mt-3 flex shrink-0 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[10.5px] font-medium text-amber-800"
+        class="mx-4 mt-3 flex shrink-0 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[10.5px] font-medium text-amber-800 dark:border-amber-700/70 dark:bg-amber-900/60 dark:text-amber-100"
       >
         <Lock :size="12" class="shrink-0" />
         <span>{{ lockedToast }}</span>
@@ -274,7 +274,7 @@ onBeforeUnmount(() => {
           v-if="!collapsed"
           class="mb-2.5 flex items-center justify-between px-2"
         >
-          <span class="text-[9px] font-bold tracking-wider text-[#94A3B8]">
+          <span class="text-[9px] font-bold tracking-wider text-[#94A3B8] dark:text-slate-400">
             {{ group.title }}
           </span>
           <span
@@ -286,8 +286,8 @@ onBeforeUnmount(() => {
             {{ group.badge }}
           </span>
         </div>
-        <div v-else class="mb-2.5 border-t border-slate-100 pt-2 text-center">
-          <span class="text-[8.5px] font-bold uppercase text-[#94A3B8]">
+        <div v-else class="mb-2.5 border-t border-slate-100 pt-2 text-center dark:border-slate-700/70">
+          <span class="text-[8.5px] font-bold uppercase text-[#94A3B8] dark:text-slate-400">
             {{ group.badge }}
           </span>
         </div>
@@ -301,23 +301,23 @@ onBeforeUnmount(() => {
               @click="handleLockedClick(item)"
               :title="collapsed ? `${item.label} (Terkunci)` : undefined"
               :class="[
-                'group relative flex w-full cursor-not-allowed items-center rounded-2xl text-left text-[11px] text-[#94A3B8] opacity-60 transition-all duration-200 hover:bg-slate-50',
+                'group relative flex w-full cursor-not-allowed items-center rounded-2xl text-left text-[11px] text-[#94A3B8] opacity-65 transition-all duration-200 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-700/40',
                 collapsed ? 'justify-center px-2 py-3' : 'gap-3.5 px-4 py-3',
               ]"
             >
-              <component :is="item.icon" :size="15" class="shrink-0 text-[#94A3B8]" />
+              <component :is="item.icon" :size="15" class="shrink-0 text-[#94A3B8] dark:text-slate-400" />
               <span v-if="!collapsed" class="flex-1 truncate leading-snug">
                 {{ item.label }}
               </span>
               <span
                 v-if="!collapsed"
-                class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[#94A3B8]"
+                class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[#94A3B8] dark:bg-slate-900 dark:text-slate-400"
               >
                 <Lock :size="10" />
               </span>
               <span
                 v-else
-                class="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[#94A3B8]"
+                class="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[#94A3B8] dark:bg-slate-900 dark:text-slate-400"
               >
                 <Lock :size="8.5" />
               </span>
@@ -333,8 +333,8 @@ onBeforeUnmount(() => {
                 'group relative flex w-full cursor-pointer items-center rounded-2xl text-left text-[11px] transition-all duration-200',
                 collapsed ? 'justify-center px-2 py-3' : 'gap-3.5 px-4 py-3',
                 isItemActive(item)
-                  ? 'bg-olive font-semibold text-white shadow-2xs'
-                  : 'font-medium text-[#475569] hover:bg-[#F4F8EA] hover:text-olive',
+                  ? 'bg-olive font-semibold text-white shadow-2xs dark:bg-[#6D8729] dark:text-white'
+                  : 'font-medium text-[#475569] hover:bg-[#F4F8EA] hover:text-olive dark:text-slate-300 dark:hover:bg-slate-700/60 dark:hover:text-lime-200',
               ]"
             >
               <component
@@ -344,7 +344,7 @@ onBeforeUnmount(() => {
                   'shrink-0 transition-transform duration-200',
                   isItemActive(item)
                     ? 'text-white'
-                    : 'text-[#64748B] group-hover:scale-105 group-hover:text-olive',
+                    : 'text-[#64748B] group-hover:scale-105 group-hover:text-olive dark:text-slate-400 dark:group-hover:text-lime-200',
                 ]"
               />
               <span v-if="!collapsed" class="flex-1 truncate leading-snug">
@@ -357,20 +357,20 @@ onBeforeUnmount(() => {
     </nav>
 
     <!-- Footer Sesi User -->
-    <div class="shrink-0 border-t border-[#E2E8F0] p-3.5">
+    <div class="shrink-0 border-t border-[#E2E8F0] p-3.5 dark:border-slate-700/80">
       <div
         :class="[
-          'flex items-center rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5',
+          'flex items-center rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 dark:border-slate-700/80 dark:bg-slate-900',
           collapsed ? 'justify-center' : 'justify-between gap-2.5',
         ]"
       >
         <div class="flex min-w-0 items-center gap-2.5">
-          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D5EC96] text-[10.5px] font-bold text-olive">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D5EC96] text-[10.5px] font-bold text-olive dark:bg-lime-900/50 dark:text-lime-200">
             {{ displayInitials }}
           </span>
           <div v-if="!collapsed" class="min-w-0">
-            <p class="truncate text-[11px] font-bold text-[#0F172A]">{{ displayName }}</p>
-            <p class="truncate text-[9.5px] text-olive">● {{ roleLabel }} Aktif</p>
+            <p class="truncate text-[11px] font-bold text-[#0F172A] dark:text-slate-100">{{ displayName }}</p>
+            <p class="truncate text-[9.5px] text-olive dark:text-[#B5D85A]">● {{ roleLabel }} Aktif</p>
           </div>
         </div>
 
@@ -379,7 +379,7 @@ onBeforeUnmount(() => {
           type="button"
           @click="openLogoutModal"
           title="Keluar"
-          class="shrink-0 cursor-pointer rounded-xl p-1.5 text-[#64748B] transition-colors hover:bg-white hover:text-rose-600"
+          class="shrink-0 cursor-pointer rounded-xl p-1.5 text-[#64748B] transition-colors hover:bg-white hover:text-rose-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-rose-300"
         >
           <LogOut :size="14" />
         </button>
@@ -404,37 +404,37 @@ onBeforeUnmount(() => {
       >
         <div
           @click="closeLogoutModal"
-          class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+          class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs dark:bg-slate-950/65"
         />
 
-        <div class="relative z-10 w-full max-w-sm rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-xl">
+        <div class="relative z-10 w-full max-w-sm rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-800">
           <div class="flex items-start justify-between gap-3">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-900/50 dark:text-rose-200">
               <LogOut :size="18" />
             </span>
             <button
               type="button"
               @click="closeLogoutModal"
               aria-label="Tutup modal"
-              class="cursor-pointer rounded-xl border border-[#E2E8F0] p-1.5 text-[#64748B] transition-colors hover:border-rose-200 hover:text-rose-600"
+              class="cursor-pointer rounded-xl border border-[#E2E8F0] p-1.5 text-[#64748B] transition-colors hover:border-rose-200 hover:text-rose-600 dark:border-slate-600 dark:text-slate-300 dark:hover:border-rose-700 dark:hover:text-rose-300"
             >
               <X :size="14" />
             </button>
           </div>
 
-          <h3 id="logout-modal-title" class="mt-4 text-base font-extrabold text-[#0F172A]">
+          <h3 id="logout-modal-title" class="mt-4 text-base font-extrabold text-[#0F172A] dark:text-slate-100">
             Keluar dari Sesi?
           </h3>
-          <p class="mt-1.5 text-xs leading-relaxed text-[#64748B]">
-            Kamu akan keluar dari akun <strong class="text-[#0F172A]">{{ displayName }}</strong>
-            (<span class="font-semibold text-olive">{{ roleLabel }}</span>). Pastikan pekerjaan atau transaksi aktifmu sudah tersimpan.
+          <p class="mt-1.5 text-xs leading-relaxed text-[#64748B] dark:text-slate-300">
+            Kamu akan keluar dari akun <strong class="text-[#0F172A] dark:text-slate-100">{{ displayName }}</strong>
+            (<span class="font-semibold text-olive dark:text-[#B5D85A]">{{ roleLabel }}</span>). Pastikan pekerjaan atau transaksi aktifmu sudah tersimpan.
           </p>
 
           <div class="mt-6 flex items-center justify-end gap-2.5">
             <button
               type="button"
               @click="closeLogoutModal"
-              class="cursor-pointer rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#475569] transition-colors hover:bg-slate-50"
+              class="cursor-pointer rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#475569] transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               Batal
             </button>

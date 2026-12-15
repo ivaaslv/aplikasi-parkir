@@ -568,20 +568,20 @@ onBeforeUnmount(async () => {
     @logout="handleLogout"
   >
     <!-- Header Bar -->
-    <div class="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#E2E8F0] bg-white px-5 py-3 shadow-2xs">
+    <div class="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#E2E8F0] bg-white px-5 py-3 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
       <div class="flex flex-wrap items-center gap-3 text-xs">
-        <span class="text-[11px] font-semibold text-[#475569]">
+        <span class="text-[11px] font-semibold text-[#475569] dark:text-slate-300">
           Kendaraan Keluar
         </span>
       </div>
 
-      <div class="flex items-center gap-3 text-[11px] text-[#64748B]">
-        <span>Petugas: <strong class="text-[#0F172A]">{{ petugasNama }}</strong></span>
+      <div class="flex items-center gap-3 text-[11px] text-[#64748B] dark:text-slate-300">
+        <span>Petugas: <strong class="text-[#0F172A] dark:text-slate-100">{{ petugasNama }}</strong></span>
         <button
           type="button"
           @click="fetchData"
           :disabled="isLoadingData"
-          class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-[10.5px] font-bold text-[#334155] hover:border-olive hover:text-olive"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-[10.5px] font-bold text-[#334155] hover:border-olive hover:text-olive dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200"
         >
           <RefreshCw :size="12" :class="isLoadingData ? 'animate-spin' : ''" />
           <span>{{ isLoadingData ? 'Memuat...' : 'Refresh' }}</span>
@@ -592,20 +592,20 @@ onBeforeUnmount(async () => {
     <!-- Bagian Atas: Pemeriksaan Tiket + Pos Kasir & Struk 56x46mm -->
     <div class="grid gap-6 xl:grid-cols-[1.45fr_0.95fr]">
       <!-- Kolom Kiri: Scanner & Input Manual -->
-      <section class="no-print rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs">
+      <section class="no-print rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
         <p class="text-[10px] font-extrabold tracking-widest text-olive uppercase">
           OPERASIONAL KELUAR
         </p>
-        <h1 class="mt-1 text-xl font-extrabold text-[#0F172A]">
+        <h1 class="mt-1 text-xl font-extrabold text-[#0F172A] dark:text-slate-100">
           Pemeriksaan Tiket &amp; Verifikasi Keluar
         </h1>
-        <p class="mt-1 text-xs text-[#64748B]">
+        <p class="mt-1 text-xs text-[#64748B] dark:text-slate-300">
           Scan barcode karcis via kamera atau ketik nomor tiket / plat lalu tekan Enter untuk keluar otomatis.
         </p>
 
-        <div class="mt-5 rounded-[20px] border border-[#E2E8F0] bg-[#FAFBF9] p-5">
+        <div class="mt-5 rounded-[20px] border border-[#E2E8F0] bg-[#FAFBF9] p-5 dark:border-slate-700/80 dark:bg-slate-900">
           <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
-            <span class="inline-flex items-center gap-1.5 font-extrabold tracking-wider text-[#334155]">
+            <span class="inline-flex items-center gap-1.5 font-extrabold tracking-wider text-[#334155] dark:text-slate-200">
               <QrCode :size="14" class="text-olive" />
               <span>CAMERA BARCODE | SCANNER HID | MANUAL</span>
             </span>
@@ -648,22 +648,22 @@ onBeforeUnmount(async () => {
 
           <p
             v-if="cameraError"
-            class="mt-3.5 flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800"
+            class="mt-3.5 flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:border-amber-800/70 dark:bg-amber-900/40 dark:text-amber-200"
           >
             <AlertCircle :size="15" class="shrink-0" />
             <span>{{ cameraError }}</span>
           </p>
 
-          <h2 class="mt-3.5 text-sm font-extrabold text-[#0F172A]">
+          <h2 class="mt-3.5 text-sm font-extrabold text-[#0F172A] dark:text-slate-100">
             Pindai Barcode Karcis atau Masukkan Nomor Plat
           </h2>
-          <p class="mt-0.5 text-[11px] text-[#64748B]">
+          <p class="mt-0.5 text-[11px] text-[#64748B] dark:text-slate-300">
             Klik <strong>Scan via Kamera</strong> untuk memakai webcam laptop, atau ketik kode tiket / plat secara manual.
           </p>
 
           <p
             v-if="feedbackError"
-            class="mt-3.5 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700"
+            class="mt-3.5 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:border-rose-800/70 dark:bg-rose-900/40 dark:text-rose-200"
           >
             <AlertCircle :size="15" class="shrink-0" />
             <span>{{ feedbackError }}</span>
@@ -671,7 +671,7 @@ onBeforeUnmount(async () => {
 
           <p
             v-if="feedbackSuccess"
-            class="mt-3.5 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800"
+            class="mt-3.5 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-900/40 dark:text-emerald-200"
           >
             <CheckCircle2 :size="15" class="shrink-0" />
             <span>{{ feedbackSuccess }}</span>
@@ -685,12 +685,12 @@ onBeforeUnmount(async () => {
                 type="text"
                 placeholder="PRK-000048 atau B 1982 PKZ"
                 autocomplete="off"
-                class="flex-1 rounded-2xl border-2 border-[#E2E8F0] bg-white px-4 py-3 font-mono text-sm font-extrabold tracking-wider text-[#0F172A] uppercase focus:border-olive focus:outline-none"
+                class="flex-1 rounded-2xl border-2 border-[#E2E8F0] bg-white px-4 py-3 font-mono text-sm font-extrabold tracking-wider text-[#0F172A] uppercase focus:border-olive focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-[#94B83D]"
               />
               <button
                 type="submit"
                 :disabled="isSubmitting"
-                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0F172A] px-5 py-3 text-xs font-extrabold text-white transition-colors hover:bg-[#1E293B] disabled:opacity-60"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0F172A] px-5 py-3 text-xs font-extrabold text-white transition-colors hover:bg-[#1E293B] disabled:opacity-60 dark:bg-[#6D8729] dark:hover:bg-[#50631D]"
               >
                 <span>{{ isSubmitting ? 'Memproses...' : 'Proses Keluar' }}</span>
                 <kbd class="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px]">Enter</kbd>
@@ -698,11 +698,11 @@ onBeforeUnmount(async () => {
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#334155]">
+              <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#334155] dark:text-slate-200">
                 <input
                   v-model="karcisHilang"
                   type="checkbox"
-                  class="h-4 w-4 rounded border-slate-300 text-olive focus:ring-olive"
+                  class="h-4 w-4 rounded border-slate-300 text-olive focus:ring-olive dark:border-slate-600"
                 />
                 <span>Karcis Hilang (Denda)</span>
               </label>
@@ -710,7 +710,7 @@ onBeforeUnmount(async () => {
               <button
                 type="button"
                 @click="handleResetSesi"
-                class="inline-flex cursor-pointer items-center gap-1 text-[11px] font-bold text-[#64748B] hover:text-[#0F172A]"
+                class="inline-flex cursor-pointer items-center gap-1 text-[11px] font-bold text-[#64748B] hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-slate-100"
               >
                 <RotateCcw :size="12" />
                 <span>Reset Input &amp; Struk</span>
@@ -719,15 +719,15 @@ onBeforeUnmount(async () => {
           </form>
 
           <!-- Rekomendasi Cepat -->
-          <div v-if="rekomendasiCepatList.length > 0" class="mt-4 border-t border-slate-200/80 pt-3.5">
-            <p class="text-[10.5px] font-bold text-[#64748B]">Rekomendasi Cepat (Aktif):</p>
+          <div v-if="rekomendasiCepatList.length > 0" class="mt-4 border-t border-slate-200/80 pt-3.5 dark:border-slate-700/80">
+            <p class="text-[10.5px] font-bold text-[#64748B] dark:text-slate-400">Rekomendasi Cepat (Aktif):</p>
             <div class="mt-2 flex flex-wrap gap-2">
               <button
                 v-for="item in rekomendasiCepatList"
                 :key="item.idParkir"
                 type="button"
                 @click="pilihRekomendasi(item)"
-                class="cursor-pointer rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 font-mono text-[10.5px] font-bold text-[#0F172A] transition-colors hover:border-olive hover:bg-[#F4F8EA]"
+                class="cursor-pointer rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 font-mono text-[10.5px] font-bold text-[#0F172A] transition-colors hover:border-olive hover:bg-[#F4F8EA] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-[#94B83D] dark:hover:bg-slate-700/80"
               >
                 {{ item.noTiket }} • {{ item.plat }}
               </button>
@@ -738,43 +738,43 @@ onBeforeUnmount(async () => {
 
       <!-- Kolom Kanan: Pos Kasir + Struk 56x46mm -->
       <div class="space-y-5">
-        <section class="no-print rounded-[24px] border border-[#DCE8BE] bg-stone-50 p-5 text-[#161F00] shadow-2xs">
+        <section class="no-print rounded-[24px] border border-[#DCE8BE] bg-stone-50 p-5 text-[#161F00] shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-slate-100">
           <div class="flex items-center justify-between gap-2 text-[10px]">
-            <span class="font-mono font-bold tracking-wider text-[#64748B] uppercase">
+            <span class="font-mono font-bold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
               RINGKASAN PARKIR
             </span>
-            <span class="rounded-full bg-[#E3F1BC] px-2.5 py-0.5 font-extrabold text-[#3E4E14]">
+            <span class="rounded-full bg-[#E3F1BC] px-2.5 py-0.5 font-extrabold text-[#3E4E14] dark:bg-lime-900/50 dark:text-lime-200">
               {{ posKasirSummary.badge }}
             </span>
           </div>
 
-          <p class="mt-2.5 text-sm font-extrabold text-[#3E4E14]">
+          <p class="mt-2.5 text-sm font-extrabold text-[#3E4E14] dark:text-[#B5D85A]">
             {{ posKasirSummary.title }}
           </p>
 
           <div class="mt-3.5 grid grid-cols-2 gap-2.5">
-            <div class="rounded-2xl border border-[#E6EED1] bg-white p-3">
-              <p class="text-[10px] text-[#64748B]">Durasi Parkir</p>
-              <p class="mt-0.5 text-sm font-extrabold text-[#0F172A]">
+            <div class="rounded-2xl border border-[#E6EED1] bg-white p-3 dark:border-slate-700/80 dark:bg-slate-900">
+              <p class="text-[10px] text-[#64748B] dark:text-slate-400">Durasi Parkir</p>
+              <p class="mt-0.5 text-sm font-extrabold text-[#0F172A] dark:text-slate-100">
                 {{ posKasirSummary.durasiLabel }}
               </p>
-              <p class="text-[9.5px] text-[#64748B]">{{ posKasirSummary.durasiSub }}</p>
+              <p class="text-[9.5px] text-[#64748B] dark:text-slate-400">{{ posKasirSummary.durasiSub }}</p>
             </div>
 
-            <div class="rounded-2xl border border-[#E6EED1] bg-white p-3">
-              <p class="text-[10px] text-[#64748B]">Tarif Berlaku</p>
-              <p class="mt-0.5 text-sm font-extrabold text-[#0F172A]">
+            <div class="rounded-2xl border border-[#E6EED1] bg-white p-3 dark:border-slate-700/80 dark:bg-slate-900">
+              <p class="text-[10px] text-[#64748B] dark:text-slate-400">Tarif Berlaku</p>
+              <p class="mt-0.5 text-sm font-extrabold text-[#0F172A] dark:text-slate-100">
                 {{ posKasirSummary.tarifLabel }}
               </p>
-              <p class="truncate text-[9.5px] text-[#64748B]">{{ posKasirSummary.tarifSub }}</p>
+              <p class="truncate text-[9.5px] text-[#64748B] dark:text-slate-400">{{ posKasirSummary.tarifSub }}</p>
             </div>
           </div>
 
-          <div class="mt-3.5 rounded-2xl border border-[#E6EED1] bg-white px-4 py-3">
-            <p class="text-[9.5px] font-bold tracking-wider text-[#64748B] uppercase">
+          <div class="mt-3.5 rounded-2xl border border-[#E6EED1] bg-white px-4 py-3 dark:border-slate-700/80 dark:bg-slate-900">
+            <p class="text-[9.5px] font-bold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
               TOTAL TAGIHAN FINAL
             </p>
-            <p class="mt-0.5 text-2xl font-extrabold text-[#161F00]">
+            <p class="mt-0.5 text-2xl font-extrabold text-[#161F00] dark:text-slate-100">
               {{ formatRupiah(posKasirSummary.total) }}
             </p>
           </div>
@@ -782,7 +782,7 @@ onBeforeUnmount(async () => {
           <button
             type="button"
             @click="handleCetakStrukManual"
-            class="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#5A920A] px-4 py-3 text-xs font-extrabold text-white transition-colors hover:bg-[#487607]"
+            class="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#5A920A] px-4 py-3 text-xs font-extrabold text-white transition-colors hover:bg-[#487607] dark:bg-[#6D8729] dark:hover:bg-[#50631D]"
           >
             <Printer :size="15" />
             <span>Cetak Struk (56×46mm)</span>
@@ -791,13 +791,13 @@ onBeforeUnmount(async () => {
         </section>
 
         <!-- Struk Keluar Ukuran 56x46mm -->
-        <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs">
+        <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
           <div class="no-print mb-3 flex items-center justify-between text-[10.5px]">
-            <span class="inline-flex items-center gap-1.5 font-bold text-[#334155]">
+            <span class="inline-flex items-center gap-1.5 font-bold text-[#334155] dark:text-slate-200">
               <Receipt :size="13" class="text-olive" />
               <span>STRUK KELUAR (56×46mm)</span>
             </span>
-            <span class="font-mono text-[10px] text-[#94A3B8]">Code128</span>
+            <span class="font-mono text-[10px] text-[#94A3B8] dark:text-slate-400">Code128</span>
           </div>
 
           <div class="flex justify-center">
@@ -834,25 +834,25 @@ onBeforeUnmount(async () => {
     </div>
 
     <!-- Bagian Bawah: Daftar Kendaraan Aktif Parkir -->
-    <section class="no-print mt-6 rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs">
-      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+    <section class="no-print mt-6 rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-700/80">
         <div class="flex flex-wrap items-center gap-2.5">
-          <h2 class="text-base font-extrabold text-[#0F172A]">
+          <h2 class="text-base font-extrabold text-[#0F172A] dark:text-slate-100">
             Daftar Kendaraan Aktif Parkir
           </h2>
-          <span class="rounded-full bg-[#EAF6C9] px-3 py-0.5 text-[11px] font-bold text-[#3E4E14]">
+          <span class="rounded-full bg-[#EAF6C9] px-3 py-0.5 text-[11px] font-bold text-[#3E4E14] dark:bg-lime-900/50 dark:text-lime-200">
             {{ aktifList.length }} Terparkir
           </span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <div class="relative">
-            <Search :size="13" class="absolute top-1/2 left-3 -translate-y-1/2 text-[#94A3B8]" />
+            <Search :size="13" class="absolute top-1/2 left-3 -translate-y-1/2 text-[#94A3B8] dark:text-slate-400" />
             <input
               v-model="searchAktif"
               type="text"
               placeholder="Cari Plat atau Karcis..."
-              class="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pr-3.5 pl-8 text-xs text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+              class="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pr-3.5 pl-8 text-xs text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
             />
           </div>
 
@@ -865,8 +865,8 @@ onBeforeUnmount(async () => {
               :class="[
                 'cursor-pointer rounded-full px-3 py-1.5 text-[10.5px] font-bold transition-colors',
                 selectedAreaFilter === chip
-                  ? 'bg-[#0F172A] text-white'
-                  : 'bg-[#F8FAFC] text-[#475569] hover:bg-slate-200',
+                  ? 'bg-[#0F172A] text-white dark:bg-[#6D8729]'
+                  : 'bg-[#F8FAFC] text-[#475569] hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-700',
               ]"
             >
               {{ chip === 'semua' ? 'Semua' : chip }}
@@ -878,7 +878,7 @@ onBeforeUnmount(async () => {
       <div class="mt-4 overflow-x-auto">
         <table class="w-full text-left text-xs">
           <thead>
-            <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase">
+            <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase dark:border-slate-700/80 dark:text-slate-400">
               <th class="py-3 pr-4">No Transaksi</th>
               <th class="py-3 px-4">Plat Nomor</th>
               <th class="py-3 px-4">Jenis Kendaraan</th>
@@ -888,25 +888,25 @@ onBeforeUnmount(async () => {
               <th class="py-3 pl-4 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-700/80">
             <tr
               v-for="row in filteredAktifList"
               :key="row.idParkir"
-              class="hover:bg-[#FAFBF9]"
+              class="hover:bg-[#FAFBF9] dark:hover:bg-slate-900/60"
             >
-              <td class="py-3.5 pr-4 font-mono text-[11px] font-bold text-[#334155]">
+              <td class="py-3.5 pr-4 font-mono text-[11px] font-bold text-[#334155] dark:text-slate-200">
                 {{ row.noTiket }}
               </td>
-              <td class="py-3.5 px-4 font-mono text-xs font-extrabold text-[#0F172A]">
+              <td class="py-3.5 px-4 font-mono text-xs font-extrabold text-[#0F172A] dark:text-slate-100">
                 {{ row.plat }}
               </td>
-              <td class="py-3.5 px-4 font-semibold text-[#334155]">
+              <td class="py-3.5 px-4 font-semibold text-[#334155] dark:text-slate-200">
                 {{ row.jenisLabel }}
               </td>
-              <td class="py-3.5 px-4 text-[#475569]">
+              <td class="py-3.5 px-4 text-[#475569] dark:text-slate-300">
                 {{ row.areaNama }}
               </td>
-              <td class="py-3.5 px-4 font-mono text-[11px] text-[#475569]">
+              <td class="py-3.5 px-4 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                 {{ row.jamMasukWib }}
               </td>
               <td class="py-3.5 px-4 font-bold text-olive">
@@ -917,14 +917,14 @@ onBeforeUnmount(async () => {
                   type="button"
                   :disabled="isSubmitting"
                   @click="prosesKeluar({ id_parkir: row.idParkir, karcis_hilang: karcisHilang }, true)"
-                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0F172A] px-3.5 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-olive disabled:opacity-60"
+                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0F172A] px-3.5 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-olive disabled:opacity-60 dark:bg-[#6D8729] dark:hover:bg-[#50631D]"
                 >
                   <span>Proses Keluar</span>
                 </button>
               </td>
             </tr>
             <tr v-if="filteredAktifList.length === 0">
-              <td colspan="7" class="py-8 text-center text-xs text-[#64748B]">
+              <td colspan="7" class="py-8 text-center text-xs text-[#64748B] dark:text-slate-300">
                 Tidak ada kendaraan aktif parkir yang cocok.
               </td>
             </tr>
@@ -939,8 +939,14 @@ onBeforeUnmount(async () => {
 .text-olive {
   color: #50631D;
 }
+.dark .text-olive {
+  color: #B5D85A;
+}
 .bg-olive {
   background-color: #50631D;
+}
+.dark .bg-olive {
+  background-color: #6D8729;
 }
 
 #parkflow-camera-reader video {

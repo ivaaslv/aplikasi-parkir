@@ -295,7 +295,7 @@ watch(selectedPeriod, () => {
 })
 
 const goToLaporanPendapatan = () => {
-  router.push('/laporan/pendapatan')
+  router.push('/owner/laporan-pendapatan')
 }
 
 const handleLogout = async () => {
@@ -348,20 +348,19 @@ onMounted(async () => {
       ]"
     >
       <div>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-[#DCE8BE] bg-[#F3F8E4] px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#3E4E14] uppercase">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#5A920A]" />
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-[#DCE8BE] bg-[#F3F8E4] px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#3E4E14] uppercase dark:border-lime-800/70 dark:bg-lime-900/50 dark:text-lime-200">
           <span>EXECUTIVE INSIGHT</span>
         </span>
-        <h1 class="mt-2 text-2xl font-extrabold text-[#0F172A]">
+        <h1 class="mt-2 text-2xl font-extrabold text-[#0F172A] dark:text-slate-100">
           Dashboard Eksekutif Owner
         </h1>
-        <p class="mt-1 text-xs text-[#64748B]">
-          {{ greetingText }}, <strong class="text-[#334155]">{{ ownerName }}</strong> • Ringkasan pendapatan &amp; aktivitas keluar terverifikasi.
+        <p class="mt-1 text-xs text-[#64748B] dark:text-slate-300">
+          {{ greetingText }}, <strong class="text-[#334155] dark:text-slate-100">{{ ownerName }}</strong> • Ringkasan pendapatan &amp; aktivitas keluar terverifikasi.
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-full border border-[#E2E8F0] bg-white p-1 shadow-2xs">
+        <div class="inline-flex rounded-full border border-[#E2E8F0] bg-white p-1 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90">
           <button
             v-for="item in periods"
             :key="item.key"
@@ -370,8 +369,8 @@ onMounted(async () => {
             :class="[
               'cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all duration-200',
               selectedPeriod === item.key
-                ? 'bg-[#0F172A] text-white shadow-2xs'
-                : 'text-[#64748B] hover:text-[#0F172A]',
+                ? 'bg-[#0F172A] text-white shadow-2xs dark:bg-[#6D8729]'
+                : 'text-[#64748B] hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-slate-100',
             ]"
           >
             {{ item.label }}
@@ -382,7 +381,7 @@ onMounted(async () => {
           type="button"
           @click="fetchOwnerReport"
           :disabled="isLoading"
-          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-[11px] font-bold text-[#334155] transition-all duration-200 hover:border-olive hover:bg-[#F4F8EA] hover:text-olive active:scale-95 disabled:opacity-60"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-[11px] font-bold text-[#334155] transition-all duration-200 hover:border-olive hover:bg-[#F4F8EA] hover:text-olive active:scale-95 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800/90 dark:hover:bg-slate-800/90 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200"
         >
           <RefreshCw :size="12" :class="isLoading ? 'animate-spin' : ''" />
           <span>{{ isLoading ? 'Memuat...' : 'Refresh' }}</span>
@@ -392,7 +391,7 @@ onMounted(async () => {
 
     <p
       v-if="errorMessage"
-      class="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+      class="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-800/70 dark:bg-rose-900/40 dark:text-rose-200"
     >
       {{ errorMessage }}
     </p>
@@ -405,35 +404,35 @@ onMounted(async () => {
       ]"
     >
       <!-- Kartu Total Pendapatan + Grafik -->
-      <div class="group flex flex-col justify-between rounded-[24px] border border-[#DCE8BE] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="group flex flex-col justify-between rounded-[24px] border border-[#DCE8BE] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-700/80 dark:bg-slate-800/90 dark:hover:border-[#94B83D]/60">
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
               TOTAL PENDAPATAN
             </span>
-            <span class="inline-flex items-center gap-1 rounded-full bg-[#EAF6C9] px-2 py-0.5 text-[10px] font-extrabold text-[#3E4E14]">
+            <span class="inline-flex items-center gap-1 rounded-full bg-[#EAF6C9] px-2 py-0.5 text-[10px] font-extrabold text-[#3E4E14] dark:bg-lime-900/50 dark:text-lime-200">
               <TrendingUp :size="11" />
               <span>Terverifikasi</span>
             </span>
           </div>
 
-          <p class="mt-2.5 text-2xl font-extrabold text-[#0F172A] transition-colors duration-200 group-hover:text-olive">
+          <p class="mt-2.5 text-2xl font-extrabold text-[#0F172A] transition-colors duration-200 group-hover:text-olive dark:text-slate-100">
             {{ formatRupiah(totalPendapatan) }}
           </p>
-          <p class="mt-0.5 text-[11px] text-[#64748B]">
+          <p class="mt-0.5 text-[11px] text-[#64748B] dark:text-slate-300">
             Rata-rata {{ formatRupiah(rataRataPendapatanPerTransaksi) }} / transaksi
           </p>
         </div>
 
-        <div class="mt-3 rounded-2xl border border-[#EEF3E0] bg-[#FAFBF9] px-2.5 pt-2 pb-1">
+        <div class="mt-3 rounded-2xl border border-[#EEF3E0] bg-[#FAFBF9] px-2.5 pt-2 pb-1 dark:border-slate-700/80 dark:bg-slate-900">
           <svg
             :viewBox="`0 0 ${revenueSparkline.width} ${revenueSparkline.height}`"
             class="h-14 w-full overflow-visible"
           >
             <defs>
               <linearGradient id="ownerRevenueFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#5A920A" stop-opacity="0.28" />
-                <stop offset="100%" stop-color="#5A920A" stop-opacity="0.01" />
+                <stop offset="0%" stop-color="#84B528" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#84B528" stop-opacity="0.02" />
               </linearGradient>
             </defs>
             <path
@@ -445,7 +444,7 @@ onMounted(async () => {
               v-if="revenueSparkline.linePath"
               :d="revenueSparkline.linePath"
               fill="none"
-              stroke="#5A920A"
+              stroke="#84B528"
               stroke-width="2.4"
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -454,7 +453,7 @@ onMounted(async () => {
               :cx="revenueSparkline.lastPoint.x"
               :cy="revenueSparkline.lastPoint.y"
               r="3.6"
-              fill="#5A920A"
+              fill="#84B528"
               stroke="#FFFFFF"
               stroke-width="1.5"
             />
@@ -463,86 +462,86 @@ onMounted(async () => {
       </div>
 
       <!-- Kartu Transaksi Selesai -->
-      <div class="group flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md">
+      <div class="group flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md dark:border-slate-700/80 dark:bg-slate-800/90 dark:hover:border-[#94B83D]/60">
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
               TRANSAKSI KELUAR
             </span>
-            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive transition-transform duration-300 group-hover:scale-110">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive transition-transform duration-300 group-hover:scale-110 dark:bg-lime-900/50 dark:text-[#B5D85A]">
               <ReceiptText :size="15" />
             </span>
           </div>
 
           <div class="mt-3 flex items-baseline gap-2">
-            <span class="text-3xl font-extrabold text-[#0F172A]">
+            <span class="text-3xl font-extrabold text-[#0F172A] dark:text-slate-100">
               {{ jumlahTransaksi }}
             </span>
-            <span class="text-xs font-semibold text-[#64748B]">transaksi</span>
+            <span class="text-xs font-semibold text-[#64748B] dark:text-slate-400">transaksi</span>
           </div>
-          <p class="mt-1 text-[11px] text-[#64748B]">
+          <p class="mt-1 text-[11px] text-[#64748B] dark:text-slate-300">
             Status selesai &amp; tercatat di laporan
           </p>
         </div>
 
-        <div class="mt-4 rounded-2xl bg-[#FAFBF9] px-3.5 py-2.5 text-[11px] font-semibold text-[#475569]">
-          Total akumulasi waktu: <strong class="text-[#0F172A]">{{ totalDurasiJam }} jam</strong>
+        <div class="mt-4 rounded-2xl bg-[#FAFBF9] px-3.5 py-2.5 text-[11px] font-semibold text-[#475569] dark:bg-slate-900 dark:text-slate-300">
+          Total akumulasi waktu: <strong class="text-[#0F172A] dark:text-slate-100">{{ totalDurasiJam }} jam</strong>
         </div>
       </div>
 
       <!-- Kartu Rata-Rata Durasi -->
-      <div class="group flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md">
+      <div class="group flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md dark:border-slate-700/80 dark:bg-slate-800/90 dark:hover:border-[#94B83D]/60">
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
               RATA-RATA DURASI
             </span>
-            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive transition-transform duration-300 group-hover:scale-110">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive transition-transform duration-300 group-hover:scale-110 dark:bg-lime-900/50 dark:text-[#B5D85A]">
               <Clock :size="15" />
             </span>
           </div>
 
           <div class="mt-3 flex items-baseline gap-1.5">
-            <span class="text-3xl font-extrabold text-[#0F172A]">
+            <span class="text-3xl font-extrabold text-[#0F172A] dark:text-slate-100">
               {{ rataRataDurasiJam }}
             </span>
-            <span class="text-xs font-semibold text-[#64748B]">jam / kendaraan</span>
+            <span class="text-xs font-semibold text-[#64748B] dark:text-slate-400">jam / kendaraan</span>
           </div>
-          <p class="mt-1 text-[11px] text-[#64748B]">
+          <p class="mt-1 text-[11px] text-[#64748B] dark:text-slate-300">
             Dihitung dari total jam transaksi selesai
           </p>
         </div>
 
-        <div class="mt-4 rounded-2xl bg-[#FAFBF9] px-3.5 py-2.5 text-[11px] font-semibold text-[#475569]">
+        <div class="mt-4 rounded-2xl bg-[#FAFBF9] px-3.5 py-2.5 text-[11px] font-semibold text-[#475569] dark:bg-slate-900 dark:text-slate-300">
           Basis perhitungan: <strong class="text-olive">Durasi Jam Tercatat</strong>
         </div>
       </div>
 
       <!-- Kartu Area Tercatat -->
-      <div class="group flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md">
+      <div class="group flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md dark:border-slate-700/80 dark:bg-slate-800/90 dark:hover:border-[#94B83D]/60">
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+            <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
               AREA AKTIF DILAPORKAN
             </span>
-            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive transition-transform duration-300 group-hover:scale-110">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive transition-transform duration-300 group-hover:scale-110 dark:bg-lime-900/50 dark:text-[#B5D85A]">
               <ParkingSquare :size="15" />
             </span>
           </div>
 
           <div class="mt-3 flex items-baseline gap-2">
-            <span class="text-3xl font-extrabold text-[#0F172A]">
+            <span class="text-3xl font-extrabold text-[#0F172A] dark:text-slate-100">
               {{ breakdownArea.length }}
             </span>
-            <span class="text-xs font-semibold text-[#64748B]">area parkir</span>
+            <span class="text-xs font-semibold text-[#64748B] dark:text-slate-400">area parkir</span>
           </div>
-          <p class="mt-1 text-[11px] text-[#64748B]">
-            Jenis kendaraan terdata: <strong class="text-[#334155]">{{ breakdownKendaraan.length }}</strong>
+          <p class="mt-1 text-[11px] text-[#64748B] dark:text-slate-300">
+            Jenis kendaraan terdata: <strong class="text-[#334155] dark:text-slate-100">{{ breakdownKendaraan.length }}</strong>
           </p>
         </div>
 
-        <div class="mt-4 rounded-2xl bg-[#FAFBF9] px-3.5 py-2.5 text-[11px] font-semibold text-[#475569]">
-          Data sinkron dengan <strong class="text-[#0F172A]">Laporan Pendapatan</strong>
+        <div class="mt-4 rounded-2xl bg-[#FAFBF9] px-3.5 py-2.5 text-[11px] font-semibold text-[#475569] dark:bg-slate-900 dark:text-slate-300">
+          Data sinkron dengan <strong class="text-[#0F172A] dark:text-slate-100">Laporan Pendapatan</strong>
         </div>
       </div>
     </div>
@@ -555,18 +554,18 @@ onMounted(async () => {
       ]"
     >
       <!-- Breakdown Pendapatan Kendaraan -->
-      <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-700/80">
           <div>
             <p class="text-[10px] font-extrabold tracking-widest text-olive uppercase">
               REVENUE DISTRIBUTION
             </p>
-            <h2 class="mt-0.5 text-base font-extrabold text-[#0F172A]">
+            <h2 class="mt-0.5 text-base font-extrabold text-[#0F172A] dark:text-slate-100">
               Breakdown Pendapatan Kendaraan
             </h2>
           </div>
 
-          <span class="rounded-full bg-[#F3F8E4] px-3 py-1 text-[11px] font-bold text-[#3E4E14]">
+          <span class="rounded-full bg-[#F3F8E4] px-3 py-1 text-[11px] font-bold text-[#3E4E14] dark:bg-lime-900/50 dark:text-lime-200">
             {{ breakdownKendaraan.length }} Kategori
           </span>
         </div>
@@ -575,23 +574,23 @@ onMounted(async () => {
           <div
             v-for="item in breakdownKendaraan"
             :key="item.key"
-            class="rounded-2xl border border-slate-100 bg-[#FAFBF9] p-3.5 transition-colors duration-200 hover:border-[#DCE8BE]"
+            class="rounded-2xl border border-slate-100 bg-[#FAFBF9] p-3.5 transition-colors duration-200 hover:border-[#DCE8BE] dark:border-slate-700/80 dark:bg-slate-900 dark:hover:border-[#94B83D]/60"
           >
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-olive">
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-olive dark:border-slate-700 dark:bg-slate-800">
                   <component :is="item.icon" :size="16" />
                 </span>
                 <div>
-                  <p class="text-xs font-extrabold text-[#0F172A]">{{ item.label }}</p>
-                  <p class="text-[11px] text-[#64748B]">
+                  <p class="text-xs font-extrabold text-[#0F172A] dark:text-slate-100">{{ item.label }}</p>
+                  <p class="text-[11px] text-[#64748B] dark:text-slate-400">
                     {{ item.unit }} transaksi • rata-rata {{ item.avgJam }} jam
                   </p>
                 </div>
               </div>
 
               <div class="text-right">
-                <p class="text-xs font-extrabold text-[#0F172A]">
+                <p class="text-xs font-extrabold text-[#0F172A] dark:text-slate-100">
                   {{ formatRupiah(item.omzet) }}
                 </p>
                 <p class="text-[10.5px] font-bold text-olive">
@@ -600,9 +599,9 @@ onMounted(async () => {
               </div>
             </div>
 
-            <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
+            <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700/80">
               <div
-                class="h-full rounded-full bg-[#5A920A] transition-all duration-500"
+                class="h-full rounded-full bg-[#77A61D] transition-all duration-500 dark:bg-[#94B83D]"
                 :style="{ width: `${item.barWidth}%` }"
               />
             </div>
@@ -611,49 +610,49 @@ onMounted(async () => {
 
         <div
           v-else
-          class="mt-5 rounded-2xl border border-dashed border-slate-200 py-10 text-center text-xs text-[#64748B]"
+          class="mt-5 rounded-2xl border border-dashed border-slate-200 py-10 text-center text-xs text-[#64748B] dark:border-slate-700/80 dark:text-slate-300"
         >
           Belum ada transaksi keluar pada rentang waktu ini.
         </div>
       </section>
 
       <!-- Pendapatan per Area Parkir -->
-      <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-700/80">
           <div>
             <p class="text-[10px] font-extrabold tracking-widest text-olive uppercase">
               AREA PERFORMANCE
             </p>
-            <h2 class="mt-0.5 text-base font-extrabold text-[#0F172A]">
+            <h2 class="mt-0.5 text-base font-extrabold text-[#0F172A] dark:text-slate-100">
               Pendapatan per Area Parkir
             </h2>
           </div>
 
-          <CalendarDays :size="16" class="text-[#94A3B8]" />
+          <CalendarDays :size="16" class="text-[#94A3B8] dark:text-slate-400" />
         </div>
 
         <div v-if="breakdownArea.length > 0" class="mt-5 space-y-3.5">
           <div
             v-for="area in breakdownArea"
             :key="area.key"
-            class="flex items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-4 py-3"
+            class="flex items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-4 py-3 dark:border-slate-700/80 dark:bg-slate-900"
           >
             <div class="flex min-w-0 items-center gap-3">
-              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EAF6C9] font-mono text-xs font-extrabold text-[#3E4E14]">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EAF6C9] font-mono text-xs font-extrabold text-[#3E4E14] dark:bg-lime-900/50 dark:text-lime-200">
                 {{ area.initial }}
               </span>
               <div class="min-w-0">
-                <p class="truncate text-xs font-extrabold text-[#0F172A]">
+                <p class="truncate text-xs font-extrabold text-[#0F172A] dark:text-slate-100">
                   {{ area.namaArea }}
                 </p>
-                <p class="text-[10.5px] text-[#64748B]">
+                <p class="text-[10.5px] text-[#64748B] dark:text-slate-400">
                   {{ area.unit }} transaksi keluar
                 </p>
               </div>
             </div>
 
             <div class="shrink-0 text-right">
-              <p class="text-xs font-extrabold text-[#0F172A]">
+              <p class="text-xs font-extrabold text-[#0F172A] dark:text-slate-100">
                 {{ formatRupiah(area.omzet) }}
               </p>
               <p class="text-[10px] font-bold text-olive">
@@ -665,32 +664,32 @@ onMounted(async () => {
 
         <div
           v-else
-          class="mt-5 rounded-2xl border border-dashed border-slate-200 py-10 text-center text-xs text-[#64748B]"
+          class="mt-5 rounded-2xl border border-dashed border-slate-200 py-10 text-center text-xs text-[#64748B] dark:border-slate-700/80 dark:text-slate-300"
         >
           Belum ada data area pada periode yang dipilih.
         </div>
       </section>
     </div>
 
-    <!-- Bagian Bawah: Kartu Laporan Lengkap (Theme Terang, Tanpa BG Hijau Gelap) -->
+    <!-- Bagian Bawah: Kartu Laporan Lengkap -->
     <section
       :class="[
-        'mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#DCE8BE] bg-[#FAFBF9] p-6 shadow-2xs transition-all duration-500 delay-150 ease-out',
+        'mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#DCE8BE] bg-[#FAFBF9] p-6 shadow-2xs transition-all duration-500 delay-150 ease-out dark:border-slate-700/80 dark:bg-slate-800/90',
         isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
       ]"
     >
       <div class="flex items-start gap-3.5">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#DCE8BE] bg-white text-olive">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#DCE8BE] bg-white text-olive dark:border-slate-700 dark:bg-slate-900">
           <FileSpreadsheet :size="18" />
         </span>
         <div>
           <p class="text-[10px] font-extrabold tracking-widest text-olive uppercase">
             LAPORAN KEUANGAN &amp; REKAP
           </p>
-          <h2 class="mt-0.5 text-base font-extrabold text-[#0F172A]">
+          <h2 class="mt-0.5 text-base font-extrabold text-[#0F172A] dark:text-slate-100">
             Perlu Rincian Lengkap Pendapatan Parkir?
           </h2>
-          <p class="mt-1 max-w-xl text-xs text-[#64748B]">
+          <p class="mt-1 max-w-xl text-xs text-[#64748B] dark:text-slate-300">
             Buka halaman Laporan Pendapatan untuk melihat daftar transaksi keluar per tanggal, area, dan jenis kendaraan secara mendetail.
           </p>
         </div>
@@ -699,7 +698,7 @@ onMounted(async () => {
       <button
         type="button"
         @click="goToLaporanPendapatan"
-        class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#5A920A] px-5 py-2.5 text-xs font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#487607] active:translate-y-0 active:scale-95"
+        class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#6D8729] px-5 py-2.5 text-xs font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#50631D] active:translate-y-0 active:scale-95"
       >
         <span>Buka Laporan Pendapatan</span>
         <ArrowRight :size="14" />
@@ -712,7 +711,13 @@ onMounted(async () => {
 .text-olive {
   color: #50631D;
 }
+.dark .text-olive {
+  color: #B5D85A;
+}
 .bg-olive {
   background-color: #50631D;
+}
+.dark .bg-olive {
+  background-color: #6D8729;
 }
 </style>

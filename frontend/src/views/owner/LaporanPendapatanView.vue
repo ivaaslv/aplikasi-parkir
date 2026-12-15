@@ -457,15 +457,14 @@ onMounted(async () => {
           ]"
         >
           <div>
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-[#DCE8BE] bg-[#F3F8E4] px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#3E4E14] uppercase">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#5A920A]" />
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-[#DCE8BE] bg-[#F3F8E4] px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#3E4E14] uppercase dark:border-lime-800/70 dark:bg-lime-900/50 dark:text-lime-200">
               <span>LAPORAN KEUANGAN</span>
             </span>
-            <h1 class="mt-2 text-2xl font-extrabold text-[#0F172A]">
+            <h1 class="mt-2 text-2xl font-extrabold text-[#0F172A] dark:text-slate-100">
               Laporan Pendapatan Parkir
             </h1>
-            <p class="mt-1 text-xs text-[#64748B]">
-              Rekap pendapatan, durasi parkir, dan rincian transaksi keluar terverifikasi • <strong class="text-[#334155]">{{ ownerName }}</strong>
+            <p class="mt-1 text-xs text-[#64748B] dark:text-slate-300">
+              Rekap pendapatan, durasi parkir, dan rincian transaksi keluar terverifikasi • <strong class="text-[#334155] dark:text-slate-100">{{ ownerName }}</strong>
             </p>
           </div>
 
@@ -473,7 +472,7 @@ onMounted(async () => {
             <button
               type="button"
               @click="handlePrintReport"
-              class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-bold text-[#334155] transition-all duration-200 hover:border-olive hover:text-olive active:scale-95"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-bold text-[#334155] transition-all duration-200 hover:border-olive hover:text-olive active:scale-95 dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200"
             >
               <Printer :size="14" />
               <span>Cetak Laporan</span>
@@ -482,7 +481,7 @@ onMounted(async () => {
             <button
               type="button"
               @click="handleExportCsv"
-              class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#5A920A] px-4 py-2 text-xs font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#487607] active:translate-y-0 active:scale-95"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#6D8729] px-4 py-2 text-xs font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#50631D] active:translate-y-0 active:scale-95"
             >
               <Download :size="14" />
               <span>Ekspor CSV</span>
@@ -493,40 +492,40 @@ onMounted(async () => {
         <!-- Bar Filter Parameter -->
         <section
           :class="[
-            'mb-6 rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-500 delay-75 ease-out',
+            'mb-6 rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-500 delay-75 ease-out dark:border-slate-700/80 dark:bg-slate-800/90',
             isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
           ]"
         >
           <form @submit.prevent="fetchLaporan" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto_auto] lg:items-end">
             <div>
-              <label class="mb-1 block text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+              <label class="mb-1 block text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
                 TANGGAL MULAI
               </label>
               <input
                 v-model="tanggalMulai"
                 type="date"
-                class="w-full rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+                class="w-full rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
               />
             </div>
 
             <div>
-              <label class="mb-1 block text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+              <label class="mb-1 block text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
                 TANGGAL SELESAI
               </label>
               <input
                 v-model="tanggalSelesai"
                 type="date"
-                class="w-full rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+                class="w-full rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
               />
             </div>
 
             <div>
-              <label class="mb-1 block text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+              <label class="mb-1 block text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
                 AREA PARKIR
               </label>
               <select
                 v-model="selectedAreaId"
-                class="w-full cursor-pointer rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+                class="w-full cursor-pointer rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
               >
                 <option value="">Semua Area</option>
                 <option
@@ -540,12 +539,12 @@ onMounted(async () => {
             </div>
 
             <div>
-              <label class="mb-1 block text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+              <label class="mb-1 block text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
                 JENIS KENDARAAN
               </label>
               <select
                 v-model="selectedJenis"
-                class="w-full cursor-pointer rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+                class="w-full cursor-pointer rounded-2xl border border-[#E2E8F0] bg-[#FAFBF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
               >
                 <option value="">Semua Jenis</option>
                 <option
@@ -561,7 +560,7 @@ onMounted(async () => {
             <button
               type="submit"
               :disabled="isLoading"
-              class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-[#0F172A] px-4 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-[#1E293B] disabled:opacity-60"
+              class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-[#0F172A] px-4 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-[#1E293B] disabled:opacity-60 dark:bg-[#6D8729] dark:hover:bg-[#50631D]"
             >
               <RefreshCw :size="13" :class="isLoading ? 'animate-spin' : ''" />
               <span>Terapkan</span>
@@ -570,7 +569,7 @@ onMounted(async () => {
             <button
               type="button"
               @click="handleResetFilter"
-              class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-xs font-bold text-[#475569] transition-colors hover:bg-slate-50"
+              class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-xs font-bold text-[#475569] transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <RotateCcw :size="13" />
               <span>Reset</span>
@@ -580,7 +579,7 @@ onMounted(async () => {
 
         <p
           v-if="errorMessage"
-          class="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+          class="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-800/70 dark:bg-rose-900/40 dark:text-rose-200"
         >
           {{ errorMessage }}
         </p>
@@ -592,60 +591,60 @@ onMounted(async () => {
             isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
           ]"
         >
-          <div class="rounded-[24px] border border-[#DCE8BE] bg-white p-5 shadow-2xs">
+          <div class="rounded-[24px] border border-[#DCE8BE] bg-white p-5 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+              <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
                 TOTAL PENDAPATAN
               </span>
-              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive">
+              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive dark:bg-lime-900/50 dark:text-[#B5D85A]">
                 <Wallet :size="15" />
               </span>
             </div>
-            <p class="mt-3 text-2xl font-extrabold text-[#0F172A]">
+            <p class="mt-3 text-2xl font-extrabold text-[#0F172A] dark:text-slate-100">
               {{ formatRupiah(totalPendapatan) }}
             </p>
-            <p class="mt-1.5 text-[11px] text-[#64748B]">
+            <p class="mt-1.5 text-[11px] text-[#64748B] dark:text-slate-300">
               Akumulasi transaksi keluar sesuai filter
             </p>
           </div>
 
-          <div class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs">
+          <div class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+              <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
                 JUMLAH TRANSAKSI KELUAR
               </span>
-              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive">
+              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive dark:bg-lime-900/50 dark:text-[#B5D85A]">
                 <ReceiptText :size="15" />
               </span>
             </div>
             <div class="mt-3 flex items-baseline gap-2">
-              <span class="text-3xl font-extrabold text-[#0F172A]">
+              <span class="text-3xl font-extrabold text-[#0F172A] dark:text-slate-100">
                 {{ jumlahTransaksi }}
               </span>
-              <span class="text-xs text-[#64748B]">transaksi</span>
+              <span class="text-xs text-[#64748B] dark:text-slate-400">transaksi</span>
             </div>
-            <p class="mt-1.5 text-[11px] text-[#64748B]">
+            <p class="mt-1.5 text-[11px] text-[#64748B] dark:text-slate-300">
               Berstatus selesai &amp; memiliki waktu keluar
             </p>
           </div>
 
-          <div class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs">
+          <div class="rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase">
+              <span class="text-[10px] font-extrabold tracking-wider text-[#64748B] uppercase dark:text-slate-400">
                 TOTAL DURASI PARKIR
               </span>
-              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive">
+              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F8E4] text-olive dark:bg-lime-900/50 dark:text-[#B5D85A]">
                 <Clock :size="15" />
               </span>
             </div>
             <div class="mt-3 flex items-baseline gap-2">
-              <span class="text-3xl font-extrabold text-[#0F172A]">
+              <span class="text-3xl font-extrabold text-[#0F172A] dark:text-slate-100">
                 {{ totalDurasiJam }}
               </span>
-              <span class="text-xs text-[#64748B]">jam</span>
+              <span class="text-xs text-[#64748B] dark:text-slate-400">jam</span>
             </div>
-            <p class="mt-1.5 text-[11px] text-[#64748B]">
-              Rata-rata <strong class="text-[#334155]">{{ rataRataDurasiJam }} jam</strong> per transaksi
+            <p class="mt-1.5 text-[11px] text-[#64748B] dark:text-slate-300">
+              Rata-rata <strong class="text-[#334155] dark:text-slate-100">{{ rataRataDurasiJam }} jam</strong> per transaksi
             </p>
           </div>
         </div>
@@ -658,17 +657,17 @@ onMounted(async () => {
           ]"
         >
           <!-- Per Jenis Kendaraan -->
-          <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+          <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 dark:border-slate-700/80">
               <div>
                 <p class="text-[10px] font-extrabold tracking-widest text-olive uppercase">
                   BREAKDOWN KENDARAAN
                 </p>
-                <h2 class="mt-0.5 text-base font-extrabold text-[#0F172A]">
+                <h2 class="mt-0.5 text-base font-extrabold text-[#0F172A] dark:text-slate-100">
                   Rincian per Jenis Kendaraan
                 </h2>
               </div>
-              <span class="rounded-full bg-[#F3F8E4] px-3 py-1 text-[11px] font-bold text-[#3E4E14]">
+              <span class="rounded-full bg-[#F3F8E4] px-3 py-1 text-[11px] font-bold text-[#3E4E14] dark:bg-lime-900/50 dark:text-lime-200">
                 {{ rincianKendaraan.length }} Jenis
               </span>
             </div>
@@ -676,34 +675,34 @@ onMounted(async () => {
             <div class="mt-4 overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead>
-                  <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase">
+                  <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase dark:border-slate-700/80 dark:text-slate-400">
                     <th class="py-2.5 pr-3">JENIS</th>
                     <th class="py-2.5 px-3 text-right">TRANSAKSI</th>
                     <th class="py-2.5 px-3 text-right">DURASI (JAM)</th>
                     <th class="py-2.5 pl-3 text-right">PENDAPATAN</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700/80">
                   <tr v-for="row in rincianKendaraan" :key="row.jenisLabel">
-                    <td class="py-3 pr-3 font-bold text-[#0F172A]">
+                    <td class="py-3 pr-3 font-bold text-[#0F172A] dark:text-slate-100">
                       <span class="inline-flex items-center gap-2">
                         <component :is="row.icon" :size="14" class="text-olive" />
                         <span>{{ row.jenisLabel }}</span>
                       </span>
                     </td>
-                    <td class="py-3 px-3 text-right font-semibold text-[#334155]">
+                    <td class="py-3 px-3 text-right font-semibold text-[#334155] dark:text-slate-200">
                       {{ row.unit }}
                     </td>
-                    <td class="py-3 px-3 text-right font-mono text-[11px] text-[#475569]">
+                    <td class="py-3 px-3 text-right font-mono text-[11px] text-[#475569] dark:text-slate-300">
                       {{ row.jam }}j
                     </td>
-                    <td class="py-3 pl-3 text-right font-extrabold text-[#0F172A]">
+                    <td class="py-3 pl-3 text-right font-extrabold text-[#0F172A] dark:text-slate-100">
                       {{ formatRupiah(row.omzet) }}
                       <span class="block text-[10px] font-bold text-olive">{{ row.pct }}%</span>
                     </td>
                   </tr>
                   <tr v-if="rincianKendaraan.length === 0">
-                    <td colspan="4" class="py-8 text-center text-xs text-[#64748B]">
+                    <td colspan="4" class="py-8 text-center text-xs text-[#64748B] dark:text-slate-300">
                       Tidak ada rincian jenis kendaraan pada periode ini.
                     </td>
                   </tr>
@@ -713,17 +712,17 @@ onMounted(async () => {
           </section>
 
           <!-- Per Area Parkir -->
-          <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+          <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 dark:border-slate-700/80">
               <div>
                 <p class="text-[10px] font-extrabold tracking-widest text-olive uppercase">
                   BREAKDOWN AREA
                 </p>
-                <h2 class="mt-0.5 text-base font-extrabold text-[#0F172A]">
+                <h2 class="mt-0.5 text-base font-extrabold text-[#0F172A] dark:text-slate-100">
                   Rincian per Area Parkir
                 </h2>
               </div>
-              <span class="rounded-full bg-[#F3F8E4] px-3 py-1 text-[11px] font-bold text-[#3E4E14]">
+              <span class="rounded-full bg-[#F3F8E4] px-3 py-1 text-[11px] font-bold text-[#3E4E14] dark:bg-lime-900/50 dark:text-lime-200">
                 {{ rincianArea.length }} Area
               </span>
             </div>
@@ -731,30 +730,30 @@ onMounted(async () => {
             <div class="mt-4 overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead>
-                  <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase">
+                  <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase dark:border-slate-700/80 dark:text-slate-400">
                     <th class="py-2.5 pr-3">AREA PARKIR</th>
                     <th class="py-2.5 px-3 text-right">TRANSAKSI</th>
                     <th class="py-2.5 pl-3 text-right">PENDAPATAN</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700/80">
                   <tr v-for="area in rincianArea" :key="area.key">
-                    <td class="py-3 pr-3 font-bold text-[#0F172A]">
+                    <td class="py-3 pr-3 font-bold text-[#0F172A] dark:text-slate-100">
                       <span class="inline-flex items-center gap-2">
                         <MapPin :size="14" class="text-olive" />
                         <span>{{ area.namaArea }}</span>
                       </span>
                     </td>
-                    <td class="py-3 px-3 text-right font-semibold text-[#334155]">
+                    <td class="py-3 px-3 text-right font-semibold text-[#334155] dark:text-slate-200">
                       {{ area.unit }}
                     </td>
-                    <td class="py-3 pl-3 text-right font-extrabold text-[#0F172A]">
+                    <td class="py-3 pl-3 text-right font-extrabold text-[#0F172A] dark:text-slate-100">
                       {{ formatRupiah(area.omzet) }}
                       <span class="block text-[10px] font-bold text-olive">{{ area.pct }}%</span>
                     </td>
                   </tr>
                   <tr v-if="rincianArea.length === 0">
-                    <td colspan="3" class="py-8 text-center text-xs text-[#64748B]">
+                    <td colspan="3" class="py-8 text-center text-xs text-[#64748B] dark:text-slate-300">
                       Tidak ada rincian area parkir pada periode ini.
                     </td>
                   </tr>
@@ -765,25 +764,25 @@ onMounted(async () => {
         </div>
 
         <!-- Log Rincian Transaksi Keluar -->
-        <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-700/80">
             <div>
-              <h2 class="text-base font-extrabold text-[#0F172A]">
+              <h2 class="text-base font-extrabold text-[#0F172A] dark:text-slate-100">
                 Rincian Transaksi Keluar
               </h2>
-              <p class="mt-0.5 text-xs text-[#64748B]">
+              <p class="mt-0.5 text-xs text-[#64748B] dark:text-slate-300">
                 Daftar transaksi keluar terverifikasi pada rentang tanggal terpilih.
               </p>
             </div>
 
             <div class="relative w-full sm:w-64">
-              <Search :size="14" class="absolute top-1/2 left-3.5 -translate-y-1/2 text-[#94A3B8]" />
+              <Search :size="14" class="absolute top-1/2 left-3.5 -translate-y-1/2 text-[#94A3B8] dark:text-slate-400" />
               <input
                 v-model="searchLog"
                 @input="currentPage = 1"
                 type="text"
                 placeholder="Cari Plat / No Transaksi / Area..."
-                class="w-full rounded-full border border-[#E2E8F0] bg-[#FAFBF9] py-2 pr-4 pl-9 text-xs text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+                class="w-full rounded-full border border-[#E2E8F0] bg-[#FAFBF9] py-2 pr-4 pl-9 text-xs text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
               />
             </div>
           </div>
@@ -791,7 +790,7 @@ onMounted(async () => {
           <div class="mt-4 overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead>
-                <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase">
+                <tr class="border-b border-slate-100 text-[10px] font-extrabold tracking-wider text-[#94A3B8] uppercase dark:border-slate-700/80 dark:text-slate-400">
                   <th class="py-3 pr-3">NO TRANSAKSI</th>
                   <th class="py-3 px-3">PLAT NOMOR</th>
                   <th class="py-3 px-3">JENIS</th>
@@ -802,40 +801,40 @@ onMounted(async () => {
                   <th class="py-3 pl-3 text-right">TOTAL BIAYA</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-700/80">
                 <tr
                   v-for="trx in paginatedTransactions"
                   :key="trx.id"
-                  class="hover:bg-[#FAFBF9]"
+                  class="hover:bg-[#FAFBF9] dark:hover:bg-slate-900/60"
                 >
                   <td class="py-3 pr-3 font-mono text-[11px] font-bold text-olive">
                     {{ trx.noTransaksi }}
                   </td>
-                  <td class="py-3 px-3 font-mono text-xs font-extrabold text-[#0F172A]">
+                  <td class="py-3 px-3 font-mono text-xs font-extrabold text-[#0F172A] dark:text-slate-100">
                     {{ trx.plat }}
                   </td>
-                  <td class="py-3 px-3 font-semibold text-[#334155]">
+                  <td class="py-3 px-3 font-semibold text-[#334155] dark:text-slate-200">
                     {{ trx.jenisLabel }}
                   </td>
-                  <td class="py-3 px-3 text-[#475569]">
+                  <td class="py-3 px-3 text-[#475569] dark:text-slate-300">
                     {{ trx.areaNama }}
                   </td>
-                  <td class="py-3 px-3 font-mono text-[11px] text-[#475569]">
+                  <td class="py-3 px-3 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                     {{ trx.waktuMasukText }}
                   </td>
-                  <td class="py-3 px-3 font-mono text-[11px] text-[#475569]">
+                  <td class="py-3 px-3 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                     {{ trx.waktuKeluarText }}
                   </td>
-                  <td class="py-3 px-3 text-right font-bold text-[#334155]">
+                  <td class="py-3 px-3 text-right font-bold text-[#334155] dark:text-slate-200">
                     {{ trx.durasiJam }}j
                   </td>
                   <td class="py-3 pl-3 text-right">
-                    <span class="font-extrabold text-[#0F172A]">
+                    <span class="font-extrabold text-[#0F172A] dark:text-slate-100">
                       {{ formatRupiah(trx.biayaTotal) }}
                     </span>
                     <span
                       v-if="trx.karcisHilang && trx.biayaDenda > 0"
-                      class="block text-[10px] font-semibold text-rose-600"
+                      class="block text-[10px] font-semibold text-rose-600 dark:text-rose-300"
                     >
                       Denda {{ formatRupiah(trx.biayaDenda) }}
                     </span>
@@ -843,7 +842,7 @@ onMounted(async () => {
                 </tr>
 
                 <tr v-if="!isLoading && paginatedTransactions.length === 0">
-                  <td colspan="8" class="py-10 text-center text-xs text-[#64748B]">
+                  <td colspan="8" class="py-10 text-center text-xs text-[#64748B] dark:text-slate-300">
                     Tidak ada transaksi keluar yang cocok dengan filter.
                   </td>
                 </tr>
@@ -852,8 +851,8 @@ onMounted(async () => {
           </div>
 
           <!-- Paginasi -->
-          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs">
-            <span class="text-[#64748B]">
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs dark:border-slate-700/80">
+            <span class="text-[#64748B] dark:text-slate-300">
               Menampilkan {{ paginatedTransactions.length }} dari {{ normalizedTransactions.length }} transaksi
             </span>
 
@@ -862,7 +861,7 @@ onMounted(async () => {
                 type="button"
                 :disabled="currentPage <= 1"
                 @click="currentPage--"
-                class="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-bold text-[#334155] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                class="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-bold text-[#334155] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 &lt;
               </button>
@@ -875,8 +874,8 @@ onMounted(async () => {
                 :class="[
                   'cursor-pointer rounded-lg px-2.5 py-1 text-xs font-extrabold transition-colors',
                   currentPage === page
-                    ? 'bg-[#0F172A] text-white'
-                    : 'border border-[#E2E8F0] bg-white text-[#334155] hover:bg-slate-50',
+                    ? 'bg-[#0F172A] text-white dark:bg-[#6D8729]'
+                    : 'border border-[#E2E8F0] bg-white text-[#334155] hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700',
                 ]"
               >
                 {{ page }}
@@ -886,7 +885,7 @@ onMounted(async () => {
                 type="button"
                 :disabled="currentPage >= totalPages"
                 @click="currentPage++"
-                class="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-bold text-[#334155] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                class="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-bold text-[#334155] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 &gt;
               </button>
@@ -1053,8 +1052,14 @@ onMounted(async () => {
 .text-olive {
   color: #50631D;
 }
+.dark .text-olive {
+  color: #B5D85A;
+}
 .bg-olive {
   background-color: #50631D;
+}
+.dark .bg-olive {
+  background-color: #6D8729;
 }
 
 .formal-print-sheet {

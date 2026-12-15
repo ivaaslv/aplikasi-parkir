@@ -478,20 +478,20 @@ onBeforeUnmount(() => {
     @update:active-menu="(val) => (activeMenu = val)"
     @logout="handleLogout"
   >
-    <div class="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#E2E8F0] bg-white px-5 py-3 shadow-2xs">
+    <div class="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#E2E8F0] bg-white px-5 py-3 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
       <div class="flex flex-wrap items-center gap-3 text-xs">
-        <span class="text-[11px] font-semibold text-[#475569]">
+        <span class="text-[11px] font-semibold text-[#475569] dark:text-slate-300">
           Kendaraan Masuk • Label 56×46mm
         </span>
       </div>
 
-      <div class="flex items-center gap-3 text-[11px] text-[#64748B]">
-        <span>Petugas: <strong class="text-[#0F172A]">{{ petugasNama }}</strong></span>
+      <div class="flex items-center gap-3 text-[11px] text-[#64748B] dark:text-slate-300">
+        <span>Petugas: <strong class="text-[#0F172A] dark:text-slate-100">{{ petugasNama }}</strong></span>
         <button
           type="button"
           @click="fetchInitialData"
           :disabled="isLoadingData"
-          class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-[10.5px] font-bold text-[#334155] hover:border-olive hover:text-olive"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-[10.5px] font-bold text-[#334155] hover:border-olive hover:text-olive dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200"
         >
           <RefreshCw :size="12" :class="isLoadingData ? 'animate-spin' : ''" />
           <span>{{ isLoadingData ? 'Memuat...' : 'Refresh' }}</span>
@@ -501,18 +501,18 @@ onBeforeUnmount(() => {
 
     <div class="grid gap-6 xl:grid-cols-[1.45fr_0.95fr]">
       <!-- Kolom Kiri: Form Kendaraan Masuk -->
-      <section class="no-print rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs">
-        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
+      <section class="no-print rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-4 dark:border-slate-700/80">
           <div class="flex items-center gap-2">
-            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EAF6C9] text-olive">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EAF6C9] text-olive dark:bg-lime-900/50 dark:text-[#B5D85A]">
               <ScanBarcode :size="15" />
             </span>
-            <h1 class="text-base font-extrabold text-[#0F172A]">Kendaraan Masuk</h1>
+            <h1 class="text-base font-extrabold text-[#0F172A] dark:text-slate-100">Kendaraan Masuk</h1>
           </div>
           <button
             type="button"
             @click="focusPlatInput"
-            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-[10px] font-bold text-[#475569] hover:border-olive hover:text-olive"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-[10px] font-bold text-[#475569] hover:border-olive hover:text-olive dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200"
           >
             <kbd class="font-mono text-olive">F2</kbd>
             <span>Fokus Plat</span>
@@ -521,7 +521,7 @@ onBeforeUnmount(() => {
 
         <p
           v-if="feedbackError"
-          class="mt-4 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+          class="mt-4 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-800/70 dark:bg-rose-900/40 dark:text-rose-200"
         >
           <AlertCircle :size="15" class="shrink-0" />
           <span>{{ feedbackError }}</span>
@@ -529,7 +529,7 @@ onBeforeUnmount(() => {
 
         <p
           v-if="feedbackSuccess"
-          class="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800"
+          class="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-900/40 dark:text-emerald-200"
         >
           <CheckCircle2 :size="15" class="shrink-0" />
           <span>{{ feedbackSuccess }}</span>
@@ -539,10 +539,10 @@ onBeforeUnmount(() => {
           <!-- 1. Plat Nomor -->
           <div>
             <div class="flex items-center justify-between text-xs">
-              <label for="plat_nomor" class="font-bold text-[#0F172A]">
-                Nomor Polisi Kendaraan <span class="text-rose-600">*</span>
+              <label for="plat_nomor" class="font-bold text-[#0F172A] dark:text-slate-100">
+                Nomor Polisi Kendaraan <span class="text-rose-600 dark:text-rose-400">*</span>
               </label>
-              <span class="text-[10.5px] font-medium text-[#94A3B8]">Wajib Diisi • Otomatis Kapital</span>
+              <span class="text-[10.5px] font-medium text-[#94A3B8] dark:text-slate-400">Wajib Diisi • Otomatis Kapital</span>
             </div>
             <input
               id="plat_nomor"
@@ -551,15 +551,15 @@ onBeforeUnmount(() => {
               type="text"
               placeholder="B 1234 XYZ"
               autocomplete="off"
-              class="mt-2 w-full rounded-2xl border-2 border-[#E2E8F0] bg-[#FAFBF9] px-4 py-3.5 text-center font-mono text-xl font-extrabold tracking-widest text-[#0F172A] uppercase placeholder:font-sans placeholder:text-base placeholder:font-semibold placeholder:tracking-normal placeholder:text-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none"
+              class="mt-2 w-full rounded-2xl border-2 border-[#E2E8F0] bg-[#FAFBF9] px-4 py-3.5 text-center font-mono text-xl font-extrabold tracking-widest text-[#0F172A] uppercase placeholder:font-sans placeholder:text-base placeholder:font-semibold placeholder:tracking-normal placeholder:text-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
             />
           </div>
 
           <!-- 2. Kategori Tarif Parkir (Khusus Tarif) -->
           <div>
             <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-[#0F172A]">Kategori Tarif Parkir</span>
-              <span class="text-[10.5px] text-[#94A3B8]">Acuan harga per jam</span>
+              <span class="font-bold text-[#0F172A] dark:text-slate-100">Kategori Tarif Parkir</span>
+              <span class="text-[10.5px] text-[#94A3B8] dark:text-slate-400">Acuan harga per jam</span>
             </div>
 
             <div class="mt-2.5 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -572,7 +572,7 @@ onBeforeUnmount(() => {
                   'flex cursor-pointer flex-col items-start justify-between rounded-2xl border p-3.5 text-left transition-all',
                   selectedTarifJenis === kat.jenis
                     ? 'border-olive bg-olive text-white shadow-xs'
-                    : 'border-[#E2E8F0] bg-[#FAFBF9] text-[#0F172A] hover:border-olive/50 hover:bg-[#F4F8EA]',
+                    : 'border-[#E2E8F0] bg-[#FAFBF9] text-[#0F172A] hover:border-olive/50 hover:bg-[#F4F8EA] dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-[#94B83D]/60 dark:hover:bg-slate-800',
                 ]"
               >
                 <div class="flex w-full items-center justify-between gap-1">
@@ -586,7 +586,7 @@ onBeforeUnmount(() => {
                       'rounded-full px-2 py-0.5 text-[9px] font-bold',
                       selectedTarifJenis === kat.jenis
                         ? 'bg-white/20 text-white'
-                        : 'bg-[#EEF2F6] text-[#475569]',
+                        : 'bg-[#EEF2F6] text-[#475569] dark:bg-slate-800 dark:text-slate-300',
                     ]"
                   >
                     {{ selectedTarifJenis === kat.jenis ? 'Aktif' : kat.subLabel }}
@@ -598,7 +598,7 @@ onBeforeUnmount(() => {
                   <p
                     :class="[
                       'mt-0.5 text-[10.5px] font-semibold',
-                      selectedTarifJenis === kat.jenis ? 'text-[#EAF6C9]' : 'text-[#64748B]',
+                      selectedTarifJenis === kat.jenis ? 'text-[#EAF6C9]' : 'text-[#64748B] dark:text-slate-400',
                     ]"
                   >
                     {{ formatRupiah(kat.tarifPerJam) }}/jam
@@ -611,14 +611,14 @@ onBeforeUnmount(() => {
           <!-- 3. Detail Jenis Kendaraan (Input Bebas + Preset Cepat) -->
           <div>
             <div class="flex items-center justify-between text-xs">
-              <label for="detail_jenis_kendaraan" class="font-bold text-[#0F172A]">
-                Jenis Kendaraan <span class="font-normal text-[#94A3B8]">(Detail Tipe / Model)</span>
+              <label for="detail_jenis_kendaraan" class="font-bold text-[#0F172A] dark:text-slate-100">
+                Jenis Kendaraan <span class="font-normal text-[#94A3B8] dark:text-slate-400">(Detail Tipe / Model)</span>
               </label>
               <button
                 v-if="detailJenisKendaraan"
                 type="button"
                 @click="detailJenisKendaraan = ''"
-                class="cursor-pointer text-[10.5px] font-bold text-[#64748B] hover:text-[#0F172A]"
+                class="cursor-pointer text-[10.5px] font-bold text-[#64748B] hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-slate-100"
               >
                 Bersihkan
               </button>
@@ -630,7 +630,7 @@ onBeforeUnmount(() => {
               type="text"
               placeholder="Contoh: SUV, MPV, City Car, Motor Matic..."
               autocomplete="off"
-              class="mt-2 w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs font-semibold text-[#0F172A] placeholder:font-normal placeholder:text-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none"
+              class="mt-2 w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs font-semibold text-[#0F172A] placeholder:font-normal placeholder:text-[#94A3B8] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
             />
 
             <div class="mt-2 flex flex-wrap gap-1.5">
@@ -642,8 +642,8 @@ onBeforeUnmount(() => {
                 :class="[
                   'cursor-pointer rounded-full border px-2.5 py-1 text-[10.5px] font-bold transition-colors',
                   detailJenisKendaraan.toLowerCase() === preset.toLowerCase()
-                    ? 'border-olive bg-[#EAF6C9] text-[#3E4E14]'
-                    : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-olive/50 hover:bg-[#FAFBF9]',
+                    ? 'border-olive bg-[#EAF6C9] text-[#3E4E14] dark:border-[#94B83D] dark:bg-lime-900/50 dark:text-lime-200'
+                    : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-olive/50 hover:bg-[#FAFBF9] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-[#94B83D]/60 dark:hover:bg-slate-800',
                 ]"
               >
                 {{ preset }}
@@ -654,7 +654,7 @@ onBeforeUnmount(() => {
           <!-- 4. Area Parkir -->
           <div>
             <div class="flex items-center justify-between text-xs">
-              <label for="id_area" class="font-bold text-[#0F172A]">
+              <label for="id_area" class="font-bold text-[#0F172A] dark:text-slate-100">
                 Area Parkir
               </label>
               <span class="text-[10.5px] font-bold text-olive">
@@ -665,7 +665,7 @@ onBeforeUnmount(() => {
             <select
               id="id_area"
               v-model="selectedAreaId"
-              class="mt-2.5 w-full cursor-pointer rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 pr-10 py-3 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none"
+              class="mt-2.5 w-full cursor-pointer rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 pr-10 py-3 text-xs font-semibold text-[#0F172A] focus:border-olive focus:bg-white focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-[#94B83D] dark:focus:bg-slate-900"
             >
               <option value="" disabled>Pilih area parkir</option>
               <option
@@ -682,11 +682,11 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- 5. Field Opsional (Di-collapse agar proses utama cepat) -->
-          <div class="rounded-2xl border border-slate-100 bg-[#FAFBF9] p-3.5">
+          <div class="rounded-2xl border border-slate-100 bg-[#FAFBF9] p-3.5 dark:border-slate-700/80 dark:bg-slate-900">
             <button
               type="button"
               @click="showOptionalFields = !showOptionalFields"
-              class="flex w-full cursor-pointer items-center justify-between text-xs font-bold text-[#475569] hover:text-[#0F172A]"
+              class="flex w-full cursor-pointer items-center justify-between text-xs font-bold text-[#475569] hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-slate-100"
             >
               <span>Data Opsional: Warna &amp; Pengemudi (Lewati jika antrean padat)</span>
               <component :is="showOptionalFields ? ChevronUp : ChevronDown" :size="15" />
@@ -694,7 +694,7 @@ onBeforeUnmount(() => {
 
             <div v-if="showOptionalFields" class="mt-3 grid gap-4 sm:grid-cols-2">
               <div>
-                <label for="warna_kendaraan" class="block text-[11px] font-bold text-[#334155]">
+                <label for="warna_kendaraan" class="block text-[11px] font-bold text-[#334155] dark:text-slate-200">
                   Warna Kendaraan
                 </label>
                 <input
@@ -702,12 +702,12 @@ onBeforeUnmount(() => {
                   v-model="warnaKendaraan"
                   type="text"
                   placeholder="Hitam, Putih, Silver..."
-                  class="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-olive focus:outline-none"
+                  class="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-olive focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-[#94B83D]"
                 />
               </div>
 
               <div>
-                <label for="nama_pengemudi" class="block text-[11px] font-bold text-[#334155]">
+                <label for="nama_pengemudi" class="block text-[11px] font-bold text-[#334155] dark:text-slate-200">
                   Nama Pengemudi / Tamu
                 </label>
                 <input
@@ -715,7 +715,7 @@ onBeforeUnmount(() => {
                   v-model="namaPengemudi"
                   type="text"
                   placeholder="Kosongkan jika tidak perlu"
-                  class="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-olive focus:outline-none"
+                  class="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-olive focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-[#94B83D]"
                 />
               </div>
             </div>
@@ -738,10 +738,10 @@ onBeforeUnmount(() => {
 
       <!-- Kolom Kanan: Preview Label 56x46mm + Masuk Terakhir -->
       <div class="space-y-6">
-        <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs">
-          <div class="no-print flex items-center justify-between border-b border-dashed border-[#CBD5E1] pb-3 text-[10.5px]">
-            <span class="font-bold tracking-wider text-[#475569]">PREVIEW KARCIS (56×46mm)</span>
-            <span class="font-mono text-[#94A3B8]">Thermal 56×46mm</span>
+        <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
+          <div class="no-print flex items-center justify-between border-b border-dashed border-[#CBD5E1] pb-3 text-[10.5px] dark:border-slate-700">
+            <span class="font-bold tracking-wider text-[#475569] dark:text-slate-200">PREVIEW KARCIS (56×46mm)</span>
+            <span class="font-mono text-[#94A3B8] dark:text-slate-400">Thermal 56×46mm</span>
           </div>
 
           <div class="mt-4 flex justify-center">
@@ -785,7 +785,7 @@ onBeforeUnmount(() => {
               type="button"
               @click="triggerPrintNow"
               :disabled="!lastCreatedTicket"
-              class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#FAFBF9] px-4 py-2.5 text-xs font-bold text-[#0F172A] transition-colors hover:border-olive hover:bg-[#F4F8EA] disabled:cursor-not-allowed disabled:opacity-50"
+              class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#FAFBF9] px-4 py-2.5 text-xs font-bold text-[#0F172A] transition-colors hover:border-olive hover:bg-[#F4F8EA] disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-[#94B83D] dark:hover:bg-slate-800"
             >
               <Printer :size="14" />
               <span>Cetak / PDF</span>
@@ -794,7 +794,7 @@ onBeforeUnmount(() => {
             <button
               type="button"
               @click="resetForm(true)"
-              class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#FAFBF9] px-4 py-2.5 text-xs font-bold text-[#334155] transition-colors hover:border-slate-400 hover:bg-slate-100"
+              class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#FAFBF9] px-4 py-2.5 text-xs font-bold text-[#334155] transition-colors hover:border-slate-400 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-800"
             >
               <RotateCcw :size="14" />
               <span>Reset Form</span>
@@ -802,37 +802,37 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
-        <section class="no-print rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs">
+        <section class="no-print rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
           <div class="flex items-center justify-between text-xs">
-            <h2 class="font-extrabold text-[#0F172A]">Masuk Terakhir</h2>
-            <span class="text-[10.5px] text-[#94A3B8]">Gate Activity</span>
+            <h2 class="font-extrabold text-[#0F172A] dark:text-slate-100">Masuk Terakhir</h2>
+            <span class="text-[10.5px] text-[#94A3B8] dark:text-slate-400">Gate Activity</span>
           </div>
 
           <div v-if="masukTerakhirList.length > 0" class="mt-3.5 space-y-2.5">
             <div
               v-for="item in masukTerakhirList"
               :key="item.id"
-              class="flex items-center justify-between gap-2 rounded-2xl border border-[#F1F5F9] bg-[#FAFBF9] px-3.5 py-2.5 text-xs"
+              class="flex items-center justify-between gap-2 rounded-2xl border border-[#F1F5F9] bg-[#FAFBF9] px-3.5 py-2.5 text-xs dark:border-slate-700/80 dark:bg-slate-900"
             >
               <div>
-                <p class="font-mono text-[11.5px] font-extrabold text-[#0F172A]">
+                <p class="font-mono text-[11.5px] font-extrabold text-[#0F172A] dark:text-slate-100">
                   {{ item.plat }}
                 </p>
-                <p class="text-[10px] text-[#64748B]">
+                <p class="text-[10px] text-[#64748B] dark:text-slate-400">
                   {{ item.jenis }} • {{ item.area }}
                 </p>
               </div>
               <div class="text-right">
-                <p class="inline-flex items-center gap-1 font-mono text-[10.5px] font-bold text-[#0F172A]">
+                <p class="inline-flex items-center gap-1 font-mono text-[10.5px] font-bold text-[#0F172A] dark:text-slate-100">
                   <Clock :size="11" class="text-olive" />
                   <span>{{ item.jam }}</span>
                 </p>
-                <p class="text-[9.5px] text-[#94A3B8]">{{ item.noTiket }}</p>
+                <p class="text-[9.5px] text-[#94A3B8] dark:text-slate-400">{{ item.noTiket }}</p>
               </div>
             </div>
           </div>
 
-          <p v-else class="mt-3 text-center text-xs text-[#64748B]">
+          <p v-else class="mt-3 text-center text-xs text-[#64748B] dark:text-slate-300">
             Belum ada transaksi masuk tercatat.
           </p>
         </section>
@@ -845,11 +845,20 @@ onBeforeUnmount(() => {
 .text-olive {
   color: #50631D;
 }
+.dark .text-olive {
+  color: #B5D85A;
+}
 .bg-olive {
   background-color: #50631D;
 }
+.dark .bg-olive {
+  background-color: #6D8729;
+}
 .bg-olive-dark {
   background-color: #161F00;
+}
+.dark .bg-olive-dark {
+  background-color: #50631D;
 }
 
 @page {
