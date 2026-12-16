@@ -46,7 +46,6 @@ const getDefaultStartDate = () => {
 
 const getDefaultEndDate = () => toIsoDateInput(new Date())
 
-// Filter Form
 const tanggalMulai = ref(getDefaultStartDate())
 const tanggalSelesai = ref(getDefaultEndDate())
 const selectedAreaId = ref('')
@@ -55,7 +54,6 @@ const searchLog = ref('')
 const currentPage = ref(1)
 const pageSize = 8
 
-// Data Laporan dari Backend
 const reportData = ref({
   ringkasan: {
     total_pendapatan: 0,
@@ -69,39 +67,42 @@ const reportData = ref({
   data: [],
 })
 
-const formatRupiah = (amount) =>
-  new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(Number(amount) || 0)
+const rupiahFormatter = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR',
+  maximumFractionDigits: 0,
+})
+
+const formalDateFormatter = new Intl.DateTimeFormat('id-ID', {
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+})
+
+const shortDateTimeFormatter = new Intl.DateTimeFormat('id-ID', {
+  day: '2-digit',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+const formatRupiah = (amount) => rupiahFormatter.format(Number(amount) || 0)
 
 const formatTanggalFormal = (dateInput) => {
   if (!dateInput) return '-'
   const d = new Date(dateInput)
-  if (Number.isNaN(d.getTime())) return String(dateInput)
-  return new Intl.DateTimeFormat('id-ID', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  }).format(d)
+  return Number.isNaN(d.getTime()) ? String(dateInput) : formalDateFormatter.format(d)
 }
 
 const formatTanggalJam = (dateInput) => {
   if (!dateInput) return '-'
   const d = new Date(dateInput)
-  if (Number.isNaN(d.getTime())) return String(dateInput)
-  return new Intl.DateTimeFormat('id-ID', {
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(d)
+  return Number.isNaN(d.getTime()) ? String(dateInput) : shortDateTimeFormatter.format(d)
 }
 
-const formatNoTransaksi = (trx) => {
+const formatNoTransaksi = (trx, fallbackIndex = 0) => {
   if (trx?.no_transaksi) return trx.no_transaksi
-  const id = trx?.id_parkir ?? trx?.id ?? 0
+  const id = trx?.id_parkir ?? trx?.id ?? fallbackIndex + 1
   return `PRK-${String(id).padStart(6, '0')}`
 }
 
@@ -143,21 +144,22 @@ const totalDurasiJam = computed(
   () => Number(reportData.value?.ringkasan?.total_durasi_jam ?? 0)
 )
 
-const rataRataDurasiJam = computed(() => {
-  if (jumlahTransaksi.value <= 0) return '0.0'
-  return (totalDurasiJam.value / jumlahTransaksi.value).toFixed(1)
-})
+const rataRataDurasiJam = computed(() =>
+  jumlahTransaksi.value > 0
+    ? (totalDurasiJam.value / jumlahTransaksi.value).toFixed(1)
+    : '0.0'
+)
 
 const areaFilterOptions = computed(() => {
   const map = new Map()
   const list = Array.isArray(reportData.value?.data) ? reportData.value.data : []
-  list.forEach((trx) => {
+  for (const trx of list) {
     const id = trx?.id_area ?? trx?.area_parkir?.id_area ?? trx?.area_parkir?.id
     const nama = trx?.area_parkir?.nama_area || trx?.areaParkir?.nama_area
     if (id && nama && !map.has(String(id))) {
       map.set(String(id), { id: String(id), nama })
     }
-  })
+  }
   return Array.from(map.values())
 })
 
@@ -175,12 +177,8 @@ const periodeLaporanText = computed(() => {
   if (tanggalMulai.value && tanggalSelesai.value) {
     return `${formatTanggalFormal(tanggalMulai.value)} s.d. ${formatTanggalFormal(tanggalSelesai.value)}`
   }
-  if (tanggalMulai.value) {
-    return `Mulai ${formatTanggalFormal(tanggalMulai.value)}`
-  }
-  if (tanggalSelesai.value) {
-    return `Sampai ${formatTanggalFormal(tanggalSelesai.value)}`
-  }
+  if (tanggalMulai.value) return `Mulai ${formatTanggalFormal(tanggalMulai.value)}`
+  if (tanggalSelesai.value) return `Sampai ${formatTanggalFormal(tanggalSelesai.value)}`
   return 'Seluruh Periode'
 })
 
@@ -195,16 +193,17 @@ const waktuCetakFormal = computed(() =>
 )
 
 const jenisFilterOptions = computed(() => {
-  const set = new Set()
   const perJenis = Array.isArray(reportData.value?.breakdown?.per_jenis_kendaraan)
     ? reportData.value.breakdown.per_jenis_kendaraan
     : []
-  perJenis.forEach((item) => {
+  const options = []
+  for (const item of perJenis) {
     if (item?.jenis_kendaraan) {
-      set.add(String(item.jenis_kendaraan).toLowerCase())
+      const slug = String(item.jenis_kendaraan).toLowerCase()
+      if (!options.includes(slug)) options.push(slug)
     }
-  })
-  return Array.from(set)
+  }
+  return options
 })
 
 const rincianKendaraan = computed(() => {
@@ -253,55 +252,48 @@ const rincianArea = computed(() => {
   })
 })
 
+// Single-pass transform + filter agar tidak mengulang loop dua kali
 const normalizedTransactions = computed(() => {
   const list = Array.isArray(reportData.value?.data) ? reportData.value.data : []
   const q = searchLog.value.trim().toUpperCase()
+  const result = []
 
-  return list
-    .map((trx, idx) => {
-      const id = trx.id_parkir ?? trx.id ?? idx + 1
-      const noTransaksi = formatNoTransaksi(trx)
-      const plat = String(trx.kendaraan?.plat_nomor || '-').toUpperCase()
-      const jenisLabel = formatLabel(
-        trx.kendaraan?.jenis_kendaraan || trx.tarif?.jenis_kendaraan || 'kendaraan'
-      )
-      const areaNama =
-        trx.area_parkir?.nama_area ||
-        trx.areaParkir?.nama_area ||
-        '-'
-      const petugas =
-        trx.user?.nama_lengkap ||
-        trx.user?.nama ||
-        trx.user?.name ||
-        '-'
-      const durasiJam = Number(trx.durasi_jam ?? 0)
-      const biayaDenda = Number(trx.biaya_denda ?? 0)
-      const biayaTotal = Number(trx.biaya_total ?? 0)
+  for (let idx = 0; idx < list.length; idx++) {
+    const trx = list[idx]
+    const noTransaksi = formatNoTransaksi(trx, idx)
+    const plat = String(trx.kendaraan?.plat_nomor || '-').toUpperCase()
+    const jenisLabel = formatLabel(
+      trx.kendaraan?.jenis_kendaraan || trx.tarif?.jenis_kendaraan || 'kendaraan'
+    )
+    const areaNama = trx.area_parkir?.nama_area || trx.areaParkir?.nama_area || '-'
 
-      return {
-        id,
-        noTransaksi,
-        plat,
-        jenisLabel,
-        areaNama,
-        petugas,
-        waktuMasukText: formatTanggalJam(trx.waktu_masuk),
-        waktuKeluarText: formatTanggalJam(trx.waktu_keluar),
-        durasiJam,
-        biayaDenda,
-        biayaTotal,
-        karcisHilang: Boolean(trx.karcis_hilang),
-      }
+    if (
+      q &&
+      !noTransaksi.toUpperCase().includes(q) &&
+      !plat.includes(q) &&
+      !jenisLabel.toUpperCase().includes(q) &&
+      !areaNama.toUpperCase().includes(q)
+    ) {
+      continue
+    }
+
+    result.push({
+      id: trx.id_parkir ?? trx.id ?? idx + 1,
+      noTransaksi,
+      plat,
+      jenisLabel,
+      areaNama,
+      petugas: trx.user?.nama_lengkap || trx.user?.nama || trx.user?.name || '-',
+      waktuMasukText: formatTanggalJam(trx.waktu_masuk),
+      waktuKeluarText: formatTanggalJam(trx.waktu_keluar),
+      durasiJam: Number(trx.durasi_jam ?? 0),
+      biayaDenda: Number(trx.biaya_denda ?? 0),
+      biayaTotal: Number(trx.biaya_total ?? 0),
+      karcisHilang: Boolean(trx.karcis_hilang),
     })
-    .filter((row) => {
-      if (!q) return true
-      return (
-        row.noTransaksi.toUpperCase().includes(q) ||
-        row.plat.includes(q) ||
-        row.jenisLabel.toUpperCase().includes(q) ||
-        row.areaNama.toUpperCase().includes(q)
-      )
-    })
+  }
+
+  return result
 })
 
 const totalPages = computed(() =>
@@ -370,26 +362,26 @@ const handleExportCsv = () => {
     'Total Biaya',
   ]
 
-  const rows = normalizedTransactions.value.map((r) => [
-    r.noTransaksi,
-    r.plat,
-    r.jenisLabel,
-    r.areaNama,
-    r.waktuMasukText,
-    r.waktuKeluarText,
-    r.durasiJam,
-    r.biayaDenda,
-    r.biayaTotal,
-  ])
+  const csvLines = [
+    headers.map((h) => `"${h}"`).join(','),
+    ...normalizedTransactions.value.map((r) =>
+      [
+        r.noTransaksi,
+        r.plat,
+        r.jenisLabel,
+        r.areaNama,
+        r.waktuMasukText,
+        r.waktuKeluarText,
+        r.durasiJam,
+        r.biayaDenda,
+        r.biayaTotal,
+      ]
+        .map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`)
+        .join(',')
+    ),
+  ]
 
-  const csvContent =
-    'data:text/csv;charset=utf-8,' +
-    [headers, ...rows]
-      .map((line) =>
-        line.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
-      )
-      .join('\n')
-
+  const csvContent = 'data:text/csv;charset=utf-8,' + csvLines.join('\n')
   const link = document.createElement('a')
   link.setAttribute('href', encodeURI(csvContent))
   link.setAttribute(
@@ -422,20 +414,23 @@ onMounted(async () => {
     isMountedAnim.value = true
   })
 
+  const tasks = [fetchLaporan()]
   if (authState.token) {
-    try {
-      const { data } = await api.get('/auth/me')
-      if (data?.user) {
-        authUser.value = data.user
-        currentRole.value = String(data.user.role || currentRole.value).toLowerCase()
-        localStorage.setItem('user', JSON.stringify(data.user))
-      }
-    } catch {
-      // Ditangani interceptor
-    }
+    tasks.push(
+      api
+        .get('/auth/me')
+        .then(({ data }) => {
+          if (data?.user) {
+            authUser.value = data.user
+            currentRole.value = String(data.user.role || currentRole.value).toLowerCase()
+            localStorage.setItem('user', JSON.stringify(data.user))
+          }
+        })
+        .catch(() => {})
+    )
   }
 
-  await fetchLaporan()
+  await Promise.all(tasks)
 })
 </script>
 
@@ -656,7 +651,6 @@ onMounted(async () => {
             isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
           ]"
         >
-          <!-- Per Jenis Kendaraan -->
           <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 dark:border-slate-700/80">
               <div>
@@ -711,7 +705,6 @@ onMounted(async () => {
             </div>
           </section>
 
-          <!-- Per Area Parkir -->
           <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 dark:border-slate-700/80">
               <div>

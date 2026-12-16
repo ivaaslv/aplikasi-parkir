@@ -51,12 +51,13 @@ const periods = [
   { key: '6m', label: '6 Bulan' },
 ]
 
-const formatRupiah = (amount) =>
-  new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(Number(amount) || 0)
+const rupiahFormatter = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR',
+  maximumFractionDigits: 0,
+})
+
+const formatRupiah = (amount) => rupiahFormatter.format(Number(amount) || 0)
 
 const toIsoDateInput = (dateObj) => {
   const y = dateObj.getFullYear()
@@ -68,27 +69,28 @@ const toIsoDateInput = (dateObj) => {
 const getDateRangeByPeriod = (periodKey) => {
   const now = new Date()
   const endStr = toIsoDateInput(now)
+  const start = new Date(now)
 
   if (periodKey === 'today') {
     return { tanggal_mulai: endStr, tanggal_selesai: endStr }
   }
-
   if (periodKey === '30d') {
-    const start = new Date(now)
     start.setDate(now.getDate() - 29)
-    return { tanggal_mulai: toIsoDateInput(start), tanggal_selesai: endStr }
-  }
-
-  if (periodKey === '6m') {
-    const start = new Date(now)
+  } else if (periodKey === '6m') {
     start.setMonth(now.getMonth() - 6)
-    return { tanggal_mulai: toIsoDateInput(start), tanggal_selesai: endStr }
+  } else {
+    start.setDate(now.getDate() - 6)
   }
 
-  // Default: 7 hari terakhir
-  const start = new Date(now)
-  start.setDate(now.getDate() - 6)
   return { tanggal_mulai: toIsoDateInput(start), tanggal_selesai: endStr }
+}
+
+const getVehicleIcon = (jenisRaw) => {
+  const j = String(jenisRaw || '').toLowerCase()
+  if (j.includes('motor') || j.includes('roda 2')) return Bike
+  if (j.includes('truk') || j.includes('box') || j.includes('bus')) return Truck
+  if (j.includes('vip') || j.includes('valet')) return Sparkles
+  return Car
 }
 
 const ownerName = computed(
@@ -120,17 +122,18 @@ const totalDurasiJam = computed(
   () => Number(reportPayload.value?.ringkasan?.total_durasi_jam ?? 0)
 )
 
-const rataRataDurasiJam = computed(() => {
-  if (jumlahTransaksi.value <= 0) return '0.0'
-  return (totalDurasiJam.value / jumlahTransaksi.value).toFixed(1)
-})
+const rataRataDurasiJam = computed(() =>
+  jumlahTransaksi.value > 0
+    ? (totalDurasiJam.value / jumlahTransaksi.value).toFixed(1)
+    : '0.0'
+)
 
-const rataRataPendapatanPerTransaksi = computed(() => {
-  if (jumlahTransaksi.value <= 0) return 0
-  return Math.round(totalPendapatan.value / jumlahTransaksi.value)
-})
+const rataRataPendapatanPerTransaksi = computed(() =>
+  jumlahTransaksi.value > 0
+    ? Math.round(totalPendapatan.value / jumlahTransaksi.value)
+    : 0
+)
 
-// Data titik grafik pendapatan berdasarkan transaksi keluar
 const revenueChartSeries = computed(() => {
   const list = Array.isArray(reportPayload.value?.data) ? reportPayload.value.data : []
   if (list.length === 0) {
@@ -138,13 +141,12 @@ const revenueChartSeries = computed(() => {
   }
 
   const groupedByDay = new Map()
-  list.forEach((trx) => {
+  for (const trx of list) {
     const rawDate = trx.waktu_keluar || trx.created_at
     const d = rawDate ? new Date(rawDate) : new Date()
     const key = Number.isNaN(d.getTime()) ? 'hari' : toIsoDateInput(d)
-    const prev = groupedByDay.get(key) || 0
-    groupedByDay.set(key, prev + Number(trx.biaya_total ?? 0))
-  })
+    groupedByDay.set(key, (groupedByDay.get(key) || 0) + Number(trx.biaya_total ?? 0))
+  }
 
   const values = Array.from(groupedByDay.entries())
     .sort((a, b) => a[0].localeCompare(b[0]))
@@ -165,15 +167,13 @@ const revenueSparkline = computed(() => {
   const maxVal = Math.max(...series)
   const span = maxVal - minVal || 1
 
-  const coords = series.map((val, idx) => {
-    const x =
+  const coords = series.map((val, idx) => ({
+    x:
       series.length === 1
         ? width / 2
-        : padX + (idx / (series.length - 1)) * (width - padX * 2)
-    const normalized = (val - minVal) / span
-    const y = height - padY - normalized * (height - padY * 2)
-    return { x, y }
-  })
+        : padX + (idx / (series.length - 1)) * (width - padX * 2),
+    y: height - padY - ((val - minVal) / span) * (height - padY * 2),
+  }))
 
   const linePath = coords
     .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
@@ -192,14 +192,6 @@ const revenueSparkline = computed(() => {
     lastPoint: coords[coords.length - 1] || { x: width - padX, y: height / 2 },
   }
 })
-
-const getVehicleIcon = (jenisRaw) => {
-  const j = String(jenisRaw || '').toLowerCase()
-  if (j.includes('motor') || j.includes('roda 2')) return Bike
-  if (j.includes('truk') || j.includes('box') || j.includes('bus')) return Truck
-  if (j.includes('vip') || j.includes('valet')) return Sparkles
-  return Car
-}
 
 const breakdownKendaraan = computed(() => {
   const items = Array.isArray(reportPayload.value?.breakdown?.per_jenis_kendaraan)
@@ -237,25 +229,20 @@ const breakdownArea = computed(() => {
   const items = Array.isArray(reportPayload.value?.breakdown?.per_area)
     ? reportPayload.value.breakdown.per_area
     : []
-  const maxOmzet = Math.max(
-    1,
-    ...items.map((i) => Number(i.total_pendapatan ?? 0))
-  )
+  const maxOmzet = Math.max(1, ...items.map((i) => Number(i.total_pendapatan ?? 0)))
 
   return items.map((item, idx) => {
     const omzet = Number(item.total_pendapatan ?? 0)
     const unit = Number(item.jumlah_transaksi ?? 0)
     const namaArea = item.nama_area || `Area ${idx + 1}`
-    const initial = namaArea.trim().charAt(0).toUpperCase() || 'A'
-    const ratioPct = Math.round((omzet / maxOmzet) * 100)
 
     return {
       key: `${namaArea}-${idx}`,
-      initial,
+      initial: namaArea.trim().charAt(0).toUpperCase() || 'A',
       namaArea,
       unit,
       omzet,
-      ratioPct,
+      ratioPct: Math.round((omzet / maxOmzet) * 100),
     }
   })
 })
@@ -265,9 +252,8 @@ const fetchOwnerReport = async () => {
   errorMessage.value = ''
 
   try {
-    const range = getDateRangeByPeriod(selectedPeriod.value)
     const { data } = await api.get('/laporan/pendapatan', {
-      params: range,
+      params: getDateRangeByPeriod(selectedPeriod.value),
     })
 
     reportPayload.value = {
@@ -290,9 +276,7 @@ const fetchOwnerReport = async () => {
   }
 }
 
-watch(selectedPeriod, () => {
-  fetchOwnerReport()
-})
+watch(selectedPeriod, fetchOwnerReport)
 
 const goToLaporanPendapatan = () => {
   router.push('/owner/laporan-pendapatan')
@@ -315,20 +299,23 @@ onMounted(async () => {
     isMountedAnim.value = true
   })
 
+  const tasks = [fetchOwnerReport()]
   if (authState.token) {
-    try {
-      const { data } = await api.get('/auth/me')
-      if (data?.user) {
-        authUser.value = data.user
-        currentRole.value = String(data.user.role || currentRole.value).toLowerCase()
-        localStorage.setItem('user', JSON.stringify(data.user))
-      }
-    } catch {
-      // Ditangani interceptor
-    }
+    tasks.push(
+      api
+        .get('/auth/me')
+        .then(({ data }) => {
+          if (data?.user) {
+            authUser.value = data.user
+            currentRole.value = String(data.user.role || currentRole.value).toLowerCase()
+            localStorage.setItem('user', JSON.stringify(data.user))
+          }
+        })
+        .catch(() => {})
+    )
   }
 
-  await fetchOwnerReport()
+  await Promise.all(tasks)
 })
 </script>
 
@@ -381,7 +368,7 @@ onMounted(async () => {
           type="button"
           @click="fetchOwnerReport"
           :disabled="isLoading"
-          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-[11px] font-bold text-[#334155] transition-all duration-200 hover:border-olive hover:bg-[#F4F8EA] hover:text-olive active:scale-95 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800/90 dark:hover:bg-slate-800/90 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-[11px] font-bold text-[#334155] transition-all duration-200 hover:border-olive hover:bg-[#F4F8EA] hover:text-olive active:scale-95 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200"
         >
           <RefreshCw :size="12" :class="isLoading ? 'animate-spin' : ''" />
           <span>{{ isLoading ? 'Memuat...' : 'Refresh' }}</span>
@@ -396,14 +383,13 @@ onMounted(async () => {
       {{ errorMessage }}
     </p>
 
-    <!-- 4 Kartu Metrik Utama (Grafik Total Pendapatan Dipertahankan) -->
+    <!-- 4 Kartu Metrik Utama -->
     <div
       :class="[
         'mb-6 grid gap-4 transition-all duration-500 delay-75 ease-out sm:grid-cols-2 xl:grid-cols-4',
         isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
       ]"
     >
-      <!-- Kartu Total Pendapatan + Grafik -->
       <div class="group flex flex-col justify-between rounded-[24px] border border-[#DCE8BE] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-700/80 dark:bg-slate-800/90 dark:hover:border-[#94B83D]/60">
         <div>
           <div class="flex items-center justify-between gap-2">
@@ -461,7 +447,6 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- Kartu Transaksi Selesai -->
       <div class="group flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md dark:border-slate-700/80 dark:bg-slate-800/90 dark:hover:border-[#94B83D]/60">
         <div>
           <div class="flex items-center justify-between gap-2">
@@ -489,7 +474,6 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- Kartu Rata-Rata Durasi -->
       <div class="group flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md dark:border-slate-700/80 dark:bg-slate-800/90 dark:hover:border-[#94B83D]/60">
         <div>
           <div class="flex items-center justify-between gap-2">
@@ -517,7 +501,6 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- Kartu Area Tercatat -->
       <div class="group flex flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#DCE8BE] hover:shadow-md dark:border-slate-700/80 dark:bg-slate-800/90 dark:hover:border-[#94B83D]/60">
         <div>
           <div class="flex items-center justify-between gap-2">
@@ -546,14 +529,13 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- Bagian Tengah: Breakdown per Jenis Kendaraan + Ringkasan per Area -->
+    <!-- Breakdown per Jenis Kendaraan + Ringkasan per Area -->
     <div
       :class="[
         'grid gap-6 transition-all duration-500 delay-100 ease-out xl:grid-cols-[1.35fr_0.95fr]',
         isMountedAnim ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
       ]"
     >
-      <!-- Breakdown Pendapatan Kendaraan -->
       <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-700/80">
           <div>
@@ -616,7 +598,6 @@ onMounted(async () => {
         </div>
       </section>
 
-      <!-- Pendapatan per Area Parkir -->
       <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs transition-colors duration-200 dark:border-slate-700/80 dark:bg-slate-800/90">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-700/80">
           <div>
@@ -671,7 +652,7 @@ onMounted(async () => {
       </section>
     </div>
 
-    <!-- Bagian Bawah: Kartu Laporan Lengkap -->
+    <!-- Kartu Laporan Lengkap -->
     <section
       :class="[
         'mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#DCE8BE] bg-[#FAFBF9] p-6 shadow-2xs transition-all duration-500 delay-150 ease-out dark:border-slate-700/80 dark:bg-slate-800/90',

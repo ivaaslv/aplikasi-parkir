@@ -15,7 +15,6 @@ import {
   RefreshCw,
   ParkingSquare,
 } from 'lucide-vue-next'
-import { motion } from 'motion-v'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import DashboardLayout from '../layouts/DashboardLayout.vue'
@@ -47,33 +46,6 @@ const transactionsRaw = ref([])
 const logsRaw = ref([])
 const pendapatanData = ref(null)
 
-const occupancyAngleDeg = computed(
-  () => `${Math.round(occupancyPercentNum.value * 3.6)}deg`
-)
-
-const occupancyRingStyle = computed(() => ({
-  background: `conic-gradient(#6D8729 0deg ${occupancyAngleDeg.value}, #CBD5E1 ${occupancyAngleDeg.value} 360deg)`,
-}))
-
-const adminDisplayName = computed(
-  () =>
-    authUser.value?.nama_lengkap ||
-    authUser.value?.nama ||
-    authUser.value?.name ||
-    authUser.value?.username ||
-    'Administrator'
-)
-
-const adminInitials = computed(
-  () =>
-    adminDisplayName.value
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join('') || 'AD'
-)
-
 const formatRupiah = (amount) =>
   new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -101,11 +73,34 @@ const extractList = (payload) => {
   return []
 }
 
-const fetchDashboardData = async (page = 1) => {
+const cleanText = (val) => {
+  if (!val || String(val).trim() === '' || String(val).trim() === '-') return ''
+  return String(val).trim()
+}
+
+const syncAuthProfile = async () => {
+  if (!authState.token) return
+  try {
+    const { data } = await api.get('/auth/me')
+    if (data?.user) {
+      authUser.value = data.user
+      currentRole.value = data.user.role || currentRole.value
+      localStorage.setItem('user', JSON.stringify(data.user))
+    }
+  } catch {
+    // Ditangani oleh interceptor / guard
+  }
+}
+
+const fetchDashboardData = async (page = 1, syncProfile = false) => {
   isLoading.value = true
   fetchError.value = ''
 
   try {
+    if (syncProfile) {
+      await syncAuthProfile()
+    }
+
     const [areaRes, userRes, kendaraanRes, transaksiRes, logRes, laporanRes] =
       await Promise.allSettled([
         api.get('/admin/area-parkir'),
@@ -184,26 +179,36 @@ const handleLogout = async () => {
     // Abaikan jika token sudah expired saat logout
   } finally {
     localStorage.removeItem('token')
+    sessionStorage.removeItem('token')
     localStorage.removeItem('user')
+    sessionStorage.removeItem('user')
     router.push('/login')
   }
 }
 
 onMounted(async () => {
-  if (authState.token) {
-    try {
-      const { data } = await api.get('/auth/me')
-      if (data?.user) {
-        authUser.value = data.user
-        currentRole.value = data.user.role || currentRole.value
-        localStorage.setItem('user', JSON.stringify(data.user))
-      }
-    } catch {
-      // Ditangani oleh interceptor / guard
-    }
-  }
-  await fetchDashboardData(1)
+  // Hanya panggil /auth/me jika data user belum ada di state
+  await fetchDashboardData(1, !authUser.value && Boolean(authState.token))
 })
+
+const adminDisplayName = computed(
+  () =>
+    authUser.value?.nama_lengkap ||
+    authUser.value?.nama ||
+    authUser.value?.name ||
+    authUser.value?.username ||
+    'Administrator'
+)
+
+const adminInitials = computed(
+  () =>
+    adminDisplayName.value
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join('') || 'AD'
+)
 
 const allZones = computed(() =>
   areasRaw.value.map((area, idx) => {
@@ -319,6 +324,12 @@ const occupancyPercentNum = computed(() =>
   formatPercentValue(totalUsedSlots.value, totalCapacity.value)
 )
 const occupancyPercentLabel = computed(() => `${occupancyPercentNum.value}%`)
+const occupancyAngleDeg = computed(
+  () => `${Math.round(occupancyPercentNum.value * 3.6)}deg`
+)
+const occupancyRingStyle = computed(() => ({
+  background: `conic-gradient(#6D8729 0deg ${occupancyAngleDeg.value}, #CBD5E1 ${occupancyAngleDeg.value} 360deg)`,
+}))
 
 const roleCounts = computed(() => {
   const counts = { admin: 0, petugas: 0, owner: 0 }
@@ -427,11 +438,6 @@ const handleQuickAction = async (action) => {
       await router.push('/admin/area')
     }
   }
-}
-
-const cleanText = (val) => {
-  if (!val || String(val).trim() === '' || String(val).trim() === '-') return ''
-  return String(val).trim()
 }
 
 const normalizedLogs = computed(() =>
@@ -565,7 +571,7 @@ const goToPage = async (page) => {
   if (target === currentPage.value) return
   currentPage.value = target
   if (serverPaginated.value) {
-    await fetchDashboardData(target)
+    await fetchDashboardData(target, false)
   }
 }
 </script>
@@ -579,12 +585,7 @@ const goToPage = async (page) => {
     @logout="handleLogout"
   >
     <!-- Heading Page -->
-    <motion.div
-      :initial="{ opacity: 0, y: 10 }"
-      :animate="{ opacity: 1, y: 0 }"
-      :transition="{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }"
-      class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end will-change-transform"
-    >
+    <div class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div>
         <p class="text-[9.5px] font-bold tracking-[0.16em] text-olive dark:text-[#B5D85A]">
           OPERASIONAL PUSAT
@@ -597,7 +598,7 @@ const goToPage = async (page) => {
       <div class="flex items-center gap-3 self-start sm:self-auto">
         <button
           type="button"
-          @click="fetchDashboardData(currentPage)"
+          @click="fetchDashboardData(currentPage, true)"
           :disabled="isLoading"
           class="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-[11px] font-semibold text-[#475569] shadow-2xs transition-colors hover:border-olive hover:text-olive dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200 disabled:opacity-60"
         >
@@ -615,7 +616,7 @@ const goToPage = async (page) => {
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
 
     <p
       v-if="fetchError"
@@ -626,18 +627,10 @@ const goToPage = async (page) => {
 
     <!-- 4 Kartu KPI -->
     <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-      <motion.article
-        v-for="(kpi, index) in kpiCards"
+      <article
+        v-for="kpi in kpiCards"
         :key="kpi.label"
-        :initial="{ opacity: 0, y: 12 }"
-        :animate="{ opacity: 1, y: 0 }"
-        :transition="{
-          duration: 0.35,
-          delay: index * 0.05,
-          ease: [0.22, 1, 0.36, 1],
-        }"
-        :while-hover="{ y: -2 }"
-        class="rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-colors hover:border-olive/35 dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
+        class="rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-colors hover:border-olive/35 dark:border-slate-700/80 dark:bg-slate-800/90"
       >
         <div class="flex items-start justify-between gap-2">
           <p class="text-[9.5px] font-bold tracking-wider text-[#94A3B8] dark:text-slate-300">
@@ -689,7 +682,7 @@ const goToPage = async (page) => {
           <div v-else-if="kpi.percent" class="space-y-1.5">
             <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9] dark:bg-slate-700">
               <div
-                class="h-full rounded-full bg-olive transition-all duration-500"
+                class="h-full rounded-full bg-olive transition-all duration-300"
                 :style="{ width: `${kpi.percentWidth ?? 0}%` }"
               />
             </div>
@@ -709,17 +702,12 @@ const goToPage = async (page) => {
             </span>
           </div>
         </div>
-      </motion.article>
+      </article>
     </div>
 
     <!-- Middle Grid: Kapasitas Area Terbaru (Kiri) + Aksi Cepat & Ketersediaan Slot (Kanan) -->
     <div class="mt-7 grid gap-6 lg:grid-cols-[1.55fr_0.95fr]">
-      <motion.section
-        :initial="{ opacity: 0, y: 14 }"
-        :animate="{ opacity: 1, y: 0 }"
-        :transition="{ duration: 0.4, delay: 0.1 }"
-        class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
-      >
+      <section class="rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90">
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-start gap-3">
             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D5EC96] text-xs font-extrabold text-olive dark:bg-lime-900/50 dark:text-lime-200">
@@ -786,7 +774,7 @@ const goToPage = async (page) => {
 
             <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E2E8F0] dark:bg-slate-700">
               <div
-                :class="['h-full rounded-full transition-all duration-500', zone.barCls]"
+                :class="['h-full rounded-full transition-all duration-300', zone.barCls]"
                 :style="{ width: `${zone.percent}%` }"
               />
             </div>
@@ -807,15 +795,10 @@ const goToPage = async (page) => {
           <ShieldCheck :size="13" class="text-olive dark:text-[#B5D85A]" />
           Sistem pembatasan tiket otomatis beroperasi bila zona mencapai kapasitas maksimal.
         </p>
-      </motion.section>
+      </section>
 
       <div class="flex flex-col gap-5">
-        <motion.section
-          :initial="{ opacity: 0, y: 14 }"
-          :animate="{ opacity: 1, y: 0 }"
-          :transition="{ duration: 0.4, delay: 0.14 }"
-          class="flex-1 rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
-        >
+        <section class="flex-1 rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90">
           <p class="text-[9.5px] font-bold tracking-[0.16em] text-olive dark:text-[#B5D85A]">
             AKSI CEPAT ADMIN
           </p>
@@ -825,16 +808,13 @@ const goToPage = async (page) => {
           </p>
 
           <div class="mt-4 space-y-2.5">
-            <motion.button
+            <button
               v-for="action in quickActions"
               :key="action.label"
               type="button"
               @click="handleQuickAction(action)"
-              :while-hover="{ x: 2 }"
-              :while-press="{ scale: 0.98 }"
-              :transition="{ type: 'spring', stiffness: 420, damping: 24 }"
               :class="[
-                'group flex w-full cursor-pointer items-center justify-between rounded-full px-4 py-2.5 text-[11.5px] font-semibold transition-colors will-change-transform',
+                'group flex w-full cursor-pointer items-center justify-between rounded-full px-4 py-2.5 text-[11.5px] font-semibold transition-colors',
                 action.primary
                   ? 'bg-olive text-white hover:bg-olive-dark'
                   : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] hover:border-olive/40 hover:bg-[#F4F8EA] hover:text-olive dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:bg-slate-700 dark:hover:text-lime-200',
@@ -854,18 +834,13 @@ const goToPage = async (page) => {
               <ArrowRight
                 v-else-if="action.primary"
                 :size="14"
-                class="transition-transform duration-200 group-hover:translate-x-1"
+                class="transition-transform duration-150 group-hover:translate-x-1"
               />
-            </motion.button>
+            </button>
           </div>
-        </motion.section>
+        </section>
 
-        <motion.div
-          :initial="{ opacity: 0, y: 14 }"
-          :animate="{ opacity: 1, y: 0 }"
-          :transition="{ duration: 0.4, delay: 0.18 }"
-          class="flex items-center justify-between rounded-[22px] bg-[#1E2914] px-6 py-4 text-white shadow-2xs dark:border dark:border-slate-700/80 dark:bg-slate-800/95 will-change-transform"
-        >
+        <div class="flex items-center justify-between rounded-[22px] bg-[#1E2914] px-6 py-4 text-white shadow-2xs dark:border dark:border-slate-700/80 dark:bg-slate-800/95">
           <div>
             <p class="text-[9.5px] font-bold tracking-[0.16em] text-[#D5EC96] dark:text-[#B5D85A]">
               SLOT TERSEDIA SAAT INI
@@ -880,17 +855,12 @@ const goToPage = async (page) => {
           <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-[#D5EC96] dark:bg-lime-900/50 dark:text-lime-200">
             <ParkingSquare :size="19" />
           </span>
-        </motion.div>
+        </div>
       </div>
     </div>
 
     <!-- Log Aktivitas Terbaru (Maks 10 per halaman) -->
-    <motion.section
-      :initial="{ opacity: 0, y: 16 }"
-      :animate="{ opacity: 1, y: 0 }"
-      :transition="{ duration: 0.42, delay: 0.2 }"
-      class="mt-7 rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90 will-change-transform"
-    >
+    <section class="mt-7 rounded-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/90">
       <div class="flex flex-col justify-between gap-4 border-b border-[#E2E8F0] pb-5 dark:border-slate-700/70 sm:flex-row sm:items-center">
         <div>
           <h2 class="text-sm font-bold text-[#0F172A] dark:text-slate-100">Log Aktivitas Terbaru</h2>
@@ -1063,7 +1033,7 @@ const goToPage = async (page) => {
           </button>
         </div>
       </div>
-    </motion.section>
+    </section>
   </DashboardLayout>
 </template>
 

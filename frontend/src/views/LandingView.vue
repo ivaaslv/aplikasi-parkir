@@ -33,7 +33,7 @@ const router = useRouter()
 const { isDark, toggleTheme } = useTheme()
 
 // Path foto hero dipertahankan seperti semula.
-const heroParkingPhoto = '../src/assets/login-image.jpe'
+const heroParkingPhoto = '../src/assets/login-image.jpg'
 const heroFailed = ref(false)
 const openFaq = ref(0)
 
@@ -254,7 +254,7 @@ const steps = [
     note: 'Slot area ter-update otomatis',
     icon: QrCode,
     noteIcon: CheckCircle2,
-    photo: 'C:\Users\Administrator\Documents\Project\UKK_PARKIR\frontend\src\assets\cetak_karcis.jpg',
+    photo: '../src/assets/cetak_karcis.jpg',
   },
   {
     number: '02',
@@ -873,9 +873,46 @@ const faqs = [
   font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(80, 99, 29, 0.32) transparent;
 }
+
+html.dark {
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+
 html { scroll-behavior: smooth; scroll-padding-top: 96px; }
 body { margin: 0; }
+
+/* Custom scrollbar halus & tidak mencolok (WebKit / Chromium / Safari) */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(80, 99, 29, 0.28);
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(80, 99, 29, 0.5);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.25);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(163, 198, 68, 0.45);
+}
 
 .text-olive { color: #50631D; }
 .dark .text-olive { color: #A3C644; }

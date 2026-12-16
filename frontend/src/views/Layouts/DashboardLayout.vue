@@ -4,6 +4,24 @@ import { useRoute } from 'vue-router'
 import Sidebar from '/src/components/Sidebar.vue'
 import Topbar from '/src/components/Topbar.vue'
 import { useTheme } from '/src/composables/useTheme'
+import { useGlobalLoading } from '../../composables/useGlobalLoading'
+
+const { withLoading, isGlobalLoading } = useGlobalLoading()
+
+// Contoh 1: Bungkus fungsi fetch / submit / delete
+const fetchAreas = async () => {
+  await withLoading(async () => {
+    const { data } = await api.get('/admin/area-parkir')
+    areaList.value = extractList(data)
+  }, 'Memuat data area parkir...')
+}
+
+const submitAreaForm = async () => {
+  await withLoading(async () => {
+    // proses simpan...
+    await fetchAreas()
+  }, editingAreaId.value ? 'Memperbarui area...' : 'Menyimpan area baru...')
+}
 
 const SIDEBAR_COLLAPSED_KEY = 'parkflow_sidebar_collapsed'
 

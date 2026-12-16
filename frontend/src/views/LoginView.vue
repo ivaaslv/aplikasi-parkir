@@ -12,6 +12,7 @@ import {
   Car,
   KeyRound,
   X,
+  Loader2,
 } from 'lucide-vue-next'
 import { AnimatePresence, motion } from 'motion-v'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -19,6 +20,7 @@ import { useRoute, useRouter } from 'vue-router'
 import api, { clearAuthStorage } from '../services/api'
 import { roleHomeMap } from '../router'
 import { useTheme } from '../composables/useTheme'
+import parkingHeroPhoto from '../assets/login-image.jpg'
 
 const REMEMBER_USERNAME_KEY = 'parkflow_remembered_username'
 
@@ -36,8 +38,6 @@ const statusMessage = ref('')
 const errorMessage = ref('')
 const isSubmitting = ref(false)
 
-const parkingHeroPhoto = '../src/assets/login-image.jpe'
-
 const quickRoles = [
   { id: 'admin', label: 'Admin', sampleUser: 'admin', icon: UserRound },
   { id: 'petugas', label: 'Petugas', sampleUser: 'petugas', icon: Users },
@@ -49,6 +49,7 @@ const targetResetUsername = computed(() =>
 )
 
 const fillRole = (role) => {
+  if (isSubmitting.value) return
   selectedRole.value = role.id
   username.value = role.sampleUser
   errorMessage.value = ''
@@ -56,6 +57,7 @@ const fillRole = (role) => {
 }
 
 const openForgotModal = () => {
+  if (isSubmitting.value) return
   errorMessage.value = ''
   showForgotModal.value = true
 }
@@ -71,6 +73,7 @@ const handleKeyDown = (event) => {
 }
 
 const handleSubmit = async () => {
+  if (isSubmitting.value) return
   errorMessage.value = ''
   statusMessage.value = ''
 
@@ -93,6 +96,7 @@ const handleSubmit = async () => {
 
     if (!token || !user) {
       errorMessage.value = 'Respons login tidak valid dari server.'
+      isSubmitting.value = false
       return
     }
 
@@ -108,8 +112,8 @@ const handleSubmit = async () => {
       sessionStorage.setItem('user', JSON.stringify(user))
     }
 
-    statusMessage.value = data.message || 'Login berhasil, mengalihkan...'
-
+    statusMessage.value = data.message || 'Login berhasil, menyiapkan dasbor...'
+    await new Promise((resolve) => setTimeout(resolve, 1600))
     const targetPath =
       (typeof route.query.redirect === 'string' && route.query.redirect) ||
       roleHomeMap[user.role] ||
@@ -120,7 +124,6 @@ const handleSubmit = async () => {
     errorMessage.value =
       err.response?.data?.message ||
       'Gagal terhubung ke server. Pastikan backend berjalan dan CORS sudah diizinkan.'
-  } finally {
     isSubmitting.value = false
   }
 }
@@ -140,13 +143,38 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#FFFFFF] text-[#0F172A] transition-colors duration-200 dark:bg-slate-900 dark:text-slate-100">
+  <div class="relative min-h-screen bg-[#FFFFFF] text-[#0F172A] transition-colors duration-200 dark:bg-slate-900 dark:text-slate-100">
+    <!-- Overlay Loading Saat Autentikasi & Pengalihan -->
+    <AnimatePresence>
+      <motion.div
+        v-if="isSubmitting"
+        :initial="{ opacity: 0 }"
+        :animate="{ opacity: 1 }"
+        :exit="{ opacity: 0 }"
+        :transition="{ duration: 0.16 }"
+        class="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/35 p-4 backdrop-blur-[2px] dark:bg-slate-950/60"
+      >
+        <div class="flex items-center gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-4 shadow-xl dark:border-slate-700 dark:bg-slate-800">
+          <Loader2 :size="20" class="animate-spin text-olive dark:text-[#B5D85A]" />
+          <div>
+            <p class="text-xs font-extrabold text-[#0F172A] dark:text-slate-100">
+              {{ statusMessage || 'Memverifikasi akun...' }}
+            </p>
+            <p class="text-[11px] text-[#64748B] dark:text-slate-300">
+              Mohon tunggu sebentar
+            </p>
+          </div>
+        </div>
+      </motion.div>
+    </AnimatePresence>
+
     <div class="mx-auto flex min-h-screen max-w-[1280px] flex-col justify-between px-5 py-6 sm:px-8 lg:px-10">
       <div class="flex items-center justify-between">
         <button
           type="button"
+          :disabled="isSubmitting"
           @click="router.push('/')"
-          class="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#475569] transition-colors hover:border-olive hover:text-olive dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200"
+          class="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#475569] transition-colors hover:border-olive hover:text-olive disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200"
         >
           <ArrowLeft :size="14" class="transition-transform duration-200 ease-out group-hover:-translate-x-0.5" />
           <span>Kembali ke Beranda</span>
@@ -162,7 +190,7 @@ onBeforeUnmount(() => {
         <motion.div
           :initial="{ opacity: 0, y: 12 }"
           :animate="{ opacity: 1, y: 0 }"
-          :transition="{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }"
+          :transition="{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }"
           class="mx-auto w-full max-w-[400px] will-change-transform"
         >
           <div class="flex flex-col items-center text-center">
@@ -191,9 +219,10 @@ onBeforeUnmount(() => {
                   id="username"
                   v-model="username"
                   type="text"
+                  :disabled="isSubmitting"
                   autocomplete="username"
                   placeholder="admin / petugas / owner"
-                  class="w-full rounded-full border border-[#E2E8F0] bg-[#FFFFFF] py-3 pl-10 pr-4 text-xs text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-olive focus:outline-none dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-[#94B83D]"
+                  class="w-full rounded-full border border-[#E2E8F0] bg-[#FFFFFF] py-3 pl-10 pr-4 text-xs text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-olive focus:outline-none disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-[#94B83D]"
                 />
               </div>
             </div>
@@ -205,8 +234,9 @@ onBeforeUnmount(() => {
                 </label>
                 <button
                   type="button"
+                  :disabled="isSubmitting"
                   @click="openForgotModal"
-                  class="cursor-pointer text-[11px] font-semibold text-olive hover:underline dark:text-[#B5D85A]"
+                  class="cursor-pointer text-[11px] font-semibold text-olive hover:underline disabled:opacity-50 dark:text-[#B5D85A]"
                 >
                   Lupa sandi?
                 </button>
@@ -217,14 +247,16 @@ onBeforeUnmount(() => {
                   id="password"
                   v-model="password"
                   :type="showPassword ? 'text' : 'password'"
+                  :disabled="isSubmitting"
                   autocomplete="current-password"
                   placeholder="••••••••••••"
-                  class="w-full rounded-full border border-[#E2E8F0] bg-[#FFFFFF] py-3 pl-10 pr-11 text-xs text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-olive focus:outline-none dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-[#94B83D]"
+                  class="w-full rounded-full border border-[#E2E8F0] bg-[#FFFFFF] py-3 pl-10 pr-11 text-xs text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-olive focus:outline-none disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-[#94B83D]"
                 />
                 <button
                   type="button"
+                  :disabled="isSubmitting"
                   @click="showPassword = !showPassword"
-                  class="absolute right-3.5 cursor-pointer rounded-full p-1 text-[#64748B] transition-colors hover:text-olive dark:text-slate-300 dark:hover:text-lime-200"
+                  class="absolute right-3.5 cursor-pointer rounded-full p-1 text-[#64748B] transition-colors hover:text-olive disabled:opacity-50 dark:text-slate-300 dark:hover:text-lime-200"
                   aria-label="Tampilkan atau sembunyikan kata sandi"
                 >
                   <EyeOff v-if="showPassword" :size="16" />
@@ -238,6 +270,7 @@ onBeforeUnmount(() => {
                 <input
                   v-model="rememberMe"
                   type="checkbox"
+                  :disabled="isSubmitting"
                   class="h-4 w-4 cursor-pointer rounded border-[#CBD5E1] accent-[#50631D] dark:border-slate-600"
                 />
                 <span>Remember me</span>
@@ -252,17 +285,19 @@ onBeforeUnmount(() => {
               <span>Sistem otomatis mengarahkan ke dashboard berdasarkan role akun</span>
             </div>
 
-            <motion.button
+            <button
               type="submit"
               :disabled="isSubmitting"
-              :while-hover="{ y: -2, scale: 1.01 }"
-              :while-press="{ scale: 0.98 }"
-              :transition="{ type: 'spring', stiffness: 420, damping: 24 }"
-              class="group mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-olive px-6 py-3.5 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-olive-dark disabled:cursor-not-allowed disabled:opacity-60 will-change-transform"
+              class="group mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-olive px-6 py-3.5 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-olive-dark disabled:cursor-not-allowed disabled:opacity-75"
             >
-              <span>{{ isSubmitting ? 'Memproses...' : 'Masuk ke Sistem' }}</span>
-              <ArrowRight :size="15" class="transition-transform duration-200 ease-out group-hover:translate-x-1" />
-            </motion.button>
+              <Loader2 v-if="isSubmitting" :size="16" class="animate-spin" />
+              <span>{{ isSubmitting ? 'Sedang masuk...' : 'Masuk ke Sistem' }}</span>
+              <ArrowRight
+                v-if="!isSubmitting"
+                :size="15"
+                class="transition-transform duration-200 ease-out group-hover:translate-x-1"
+              />
+            </button>
 
             <p v-if="errorMessage" class="text-center text-[11px] font-semibold text-rose-600 dark:text-rose-300">
               {{ errorMessage }}
@@ -278,16 +313,14 @@ onBeforeUnmount(() => {
             </p>
 
             <div class="mt-3 grid grid-cols-3 gap-2.5">
-              <motion.button
+              <button
                 v-for="role in quickRoles"
                 :key="role.id"
                 type="button"
+                :disabled="isSubmitting"
                 @click="fillRole(role)"
-                :while-hover="{ y: -2 }"
-                :while-press="{ scale: 0.97 }"
-                :transition="{ type: 'spring', stiffness: 420, damping: 24 }"
                 :class="[
-                  'flex cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition-colors will-change-transform',
+                  'flex cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                   selectedRole === role.id
                     ? 'border-olive bg-[#D5EC96]/55 text-olive dark:border-[#94B83D] dark:bg-lime-900/50 dark:text-lime-200'
                     : 'border-[#E2E8F0] bg-[#FFFFFF] text-[#334155] hover:border-olive/50 hover:text-olive dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:border-[#94B83D] dark:hover:text-lime-200'
@@ -295,7 +328,7 @@ onBeforeUnmount(() => {
               >
                 <component :is="role.icon" :size="14" class="shrink-0 text-olive dark:text-[#B5D85A]" />
                 <span>{{ role.label }}</span>
-              </motion.button>
+              </button>
             </div>
           </div>
         </motion.div>
