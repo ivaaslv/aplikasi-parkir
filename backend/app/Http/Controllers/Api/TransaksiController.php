@@ -17,10 +17,17 @@ use Illuminate\Support\Str;
 
 class TransaksiController extends Controller
 {
+    private const DEFAULT_PER_PAGE = 20;
+    private const MAX_PER_PAGE = 100;
+
     public function index(Request $request)
     {
-        $query = Transaksi::with(['kendaraan', 'tarif', 'areaParkir', 'user'])
-            ->orderByDesc('id_parkir');
+        $query = Transaksi::with([
+            'kendaraan:id_kendaraan,plat_nomor,jenis_kendaraan,warna,pemilik',
+            'tarif:id_tarif,jenis_kendaraan,tarif_per_jam',
+            'areaParkir:id_area,nama_area',
+            'user:id_user,nama_lengkap',
+        ])->orderByDesc('id_parkir');
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -33,9 +40,22 @@ class TransaksiController extends Controller
             });
         }
 
+        $perPage = min(
+            self::MAX_PER_PAGE,
+            max(1, (int) ($request->input('per_page') ?? $request->input('limit') ?? self::DEFAULT_PER_PAGE))
+        );
+
+        $paginator = $query->paginate($perPage);
+
         return response()->json([
             'success' => true,
-            'data' => $query->get(),
+            'data' => $paginator->items(),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'last_page' => $paginator->lastPage(),
+            ],
         ], 200);
     }
 
@@ -54,12 +74,7 @@ class TransaksiController extends Controller
 
         $tarif = Tarif::whereRaw('LOWER(jenis_kendaraan) = ?', [$jenis])->first();
         if (! $tarif) {
-            LogAktivitas::create([
-                'id_user' => auth('api')->id(),
-                'aktivitas' => Str::limit("Gagal masuk {$plat}: tarif '{$jenis}' belum diatur", 240, '...'),
-                'status' => 'gagal',
-                'waktu_aktivitas' => now(),
-            ]);
+            $this->catatanLog("Gagal masuk {$plat}: tarif '{$jenis}' belum diatur", 'gagal');
 
             return response()->json([
                 'success' => false,
@@ -122,23 +137,17 @@ class TransaksiController extends Controller
 
                 $area->increment('terisi');
 
-                LogAktivitas::create([
-                    'id_user' => auth('api')->id(),
-                    'aktivitas' => Str::limit("Parkir masuk {$plat} di {$area->nama_area}", 240, '...'),
-                    'status' => 'berhasil',
-                    'waktu_aktivitas' => now(),
-                ]);
+                $this->catatanLog("Parkir masuk {$plat} di {$area->nama_area}", 'berhasil');
 
                 return $transaksi->load(['kendaraan', 'tarif', 'areaParkir', 'user']);
             });
 
-            $noTransaksi = 'PRK-' . str_pad((string) $transaksi->id_parkir, 6, '0', STR_PAD_LEFT);
             $dendaConfig = PengaturanParkir::first();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Transaksi parkir masuk berhasil dicatat',
-                'no_transaksi' => $noTransaksi,
+                'no_transaksi' => $this->formatNoTransaksi($transaksi->id_parkir),
                 'denda_karcis_hilang' => (float) ($dendaConfig->denda_karcis_hilang ?? 25000),
                 'skema_denda' => $dendaConfig->skema_denda ?? 'tambahan',
                 'data' => $transaksi,
@@ -148,12 +157,7 @@ class TransaksiController extends Controller
                 ? $e->getMessage()
                 : 'Gagal memproses data kendaraan/transaksi';
 
-            LogAktivitas::create([
-                'id_user' => auth('api')->id(),
-                'aktivitas' => Str::limit("Gagal masuk {$plat}: {$alasanSingkat}", 240, '...'),
-                'status' => 'gagal',
-                'waktu_aktivitas' => now(),
-            ]);
+            $this->catatanLog("Gagal masuk {$plat}: {$alasanSingkat}", 'gagal');
 
             return response()->json([
                 'success' => false,
@@ -230,12 +234,7 @@ class TransaksiController extends Controller
 
                 $platNomor = $trx->kendaraan->plat_nomor ?? '-';
                 $catatanDenda = $karcisHilang ? ", Denda Rp {$biayaDenda}" : '';
-                LogAktivitas::create([
-                    'id_user' => auth('api')->id(),
-                    'aktivitas' => Str::limit("Keluar {$platNomor} ({$durasiJam}j{$catatanDenda}, Rp {$biayaTotal})", 240, '...'),
-                    'status' => 'berhasil',
-                    'waktu_aktivitas' => now(),
-                ]);
+                $this->catatanLog("Keluar {$platNomor} ({$durasiJam}j{$catatanDenda}, Rp {$biayaTotal})", 'berhasil');
 
                 return $trx->fresh(['kendaraan', 'tarif', 'areaParkir', 'user']);
             });
@@ -243,7 +242,7 @@ class TransaksiController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Transaksi parkir keluar berhasil diproses',
-                'no_transaksi' => 'PRK-' . str_pad((string) $transaksi->id_parkir, 6, '0', STR_PAD_LEFT),
+                'no_transaksi' => $this->formatNoTransaksi($transaksi->id_parkir),
                 'data' => $transaksi,
             ], 200);
         } catch (\Throwable $e) {
@@ -254,12 +253,7 @@ class TransaksiController extends Controller
                 ? $e->getMessage()
                 : 'Gagal memproses transaksi keluar';
 
-            LogAktivitas::create([
-                'id_user' => auth('api')->id(),
-                'aktivitas' => Str::limit("Gagal keluar ({$identitas}): {$alasanSingkat}", 240, '...'),
-                'status' => 'gagal',
-                'waktu_aktivitas' => now(),
-            ]);
+            $this->catatanLog("Gagal keluar ({$identitas}): {$alasanSingkat}", 'gagal');
 
             return response()->json([
                 'success' => false,
@@ -282,7 +276,7 @@ class TransaksiController extends Controller
         return response()->json([
             'success' => true,
             'struk' => [
-                'no_transaksi' => 'PRK-' . str_pad((string) $transaksi->id_parkir, 6, '0', STR_PAD_LEFT),
+                'no_transaksi' => $this->formatNoTransaksi($transaksi->id_parkir),
                 'status' => $transaksi->status,
                 'plat_nomor' => $transaksi->kendaraan->plat_nomor ?? null,
                 'jenis_kendaraan' => $transaksi->kendaraan->jenis_kendaraan ?? null,
@@ -298,5 +292,20 @@ class TransaksiController extends Controller
             ],
             'raw' => $transaksi,
         ], 200);
+    }
+
+    private function formatNoTransaksi(int|string $id): string
+    {
+        return 'PRK-' . str_pad((string) $id, 6, '0', STR_PAD_LEFT);
+    }
+
+    private function catatanLog(string $aktivitas, string $status): void
+    {
+        LogAktivitas::create([
+            'id_user' => auth('api')->id(),
+            'aktivitas' => Str::limit($aktivitas, 240, '...'),
+            'status' => $status,
+            'waktu_aktivitas' => now(),
+        ]);
     }
 }

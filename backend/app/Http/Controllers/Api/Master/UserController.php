@@ -12,13 +12,23 @@ use Illuminate\Support\Facades\Hash;
 class UserController extends Controller
 {
     public function index()
-    {
-        return response()->json([
-            'success' => true,
-            'data' => User::orderByDesc('id_user')->get(),
-        ], 200);
-    }
+{
+    $perPage = min(100, max(1, (int) request()->input('per_page', 20)));
+    $paginator = User::select(['id_user', 'nama_lengkap', 'username', 'role', 'status_aktif', 'created_at'])
+        ->orderByDesc('id_user')
+        ->paginate($perPage);
 
+    return response()->json([
+        'success' => true,
+        'data' => $paginator->items(),
+        'meta' => [
+            'current_page' => $paginator->currentPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+            'last_page' => $paginator->lastPage(),
+        ],
+    ], 200);
+}
     public function store(UserRequest $request)
     {
         $validated = $request->validated();

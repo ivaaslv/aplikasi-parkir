@@ -11,13 +11,24 @@ use Illuminate\Database\QueryException;
 
 class KendaraanController extends Controller
 {
-    public function index()
-    {
-        return response()->json([
-            'success' => true,
-            'data' => Kendaraan::with('user')->orderByDesc('id_kendaraan')->get(),
-        ], 200);
-    }
+   public function index()
+{
+    $perPage = min(100, max(1, (int) request()->input('per_page', 20)));
+    $paginator = Kendaraan::with('user:id_user,nama_lengkap,username')
+        ->orderByDesc('id_kendaraan')
+        ->paginate($perPage);
+
+    return response()->json([
+        'success' => true,
+        'data' => $paginator->items(),
+        'meta' => [
+            'current_page' => $paginator->currentPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+            'last_page' => $paginator->lastPage(),
+        ],
+    ], 200);
+}
 
     public function store(KendaraanRequest $request)
     {
