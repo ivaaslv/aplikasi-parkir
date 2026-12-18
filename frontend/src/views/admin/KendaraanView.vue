@@ -13,6 +13,8 @@ import {
   X,
   UserCheck,
   Palette,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-vue-next'
 import { AnimatePresence, motion } from 'motion-v'
 import { computed, onMounted, reactive, ref } from 'vue'
@@ -269,6 +271,23 @@ const filteredKendaraan = computed(() => {
 const totalPages = computed(() =>
   Math.max(1, Math.ceil(filteredKendaraan.value.length / pageSize))
 )
+
+const pageNumbers = computed(() => {
+  const total = totalPages.value
+  const curr = currentPage.value
+  const start = Math.max(1, curr - 1)
+  const end = Math.min(total, start + 2)
+  const adjustedStart = Math.max(1, end - 2)
+  const pages = []
+  for (let p = adjustedStart; p <= end; p += 1) {
+    pages.push(p)
+  }
+  return pages
+})
+
+const goToPage = (page) => {
+  currentPage.value = Math.min(Math.max(1, page), totalPages.value)
+}
 
 const paginatedKendaraan = computed(() => {
   const safePage = Math.min(currentPage.value, totalPages.value)
@@ -801,7 +820,8 @@ const handleDelete = async () => {
         </table>
       </div>
 
-      <div class="mt-5 flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-4 text-[11px] text-[#64748B] sm:flex-row dark:border-slate-700/70 dark:text-slate-300">
+      
+      <div class="mt-5 flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-4 text-[11px] text-[#64748B] dark:border-slate-700/70 dark:text-slate-300 sm:flex-row">
         <p>
           Menampilkan
           <span class="font-bold text-[#0F172A] dark:text-slate-100">
@@ -811,41 +831,42 @@ const handleDelete = async () => {
           <span class="font-bold text-[#0F172A] dark:text-slate-100">
             {{ filteredKendaraan.length }}
           </span>
-          kendaraan terdaftar
+          kendaraan terdaftar (maks. {{ pageSize }}/hal)
         </p>
 
-        <div v-if="totalPages > 1" class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5">
           <button
             type="button"
-            :disabled="currentPage <= 1"
-            @click="currentPage--"
-            class="cursor-pointer rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
+            :disabled="currentPage <= 1 || isLoading"
+            @click="goToPage(currentPage - 1)"
+            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] text-[#64748B] transition-colors hover:border-olive hover:text-olive dark:border-slate-600 dark:text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Prev
+            <ChevronLeft :size="13" />
           </button>
 
           <button
-            v-for="page in totalPages"
-            :key="page"
+            v-for="p in pageNumbers"
+            :key="p"
             type="button"
-            @click="currentPage = page"
+            :disabled="isLoading"
+            @click="goToPage(p)"
             :class="[
-              'h-8 w-8 cursor-pointer rounded-xl text-xs font-bold transition-colors',
-              currentPage === page
+              'h-7 min-w-7 cursor-pointer rounded-full px-2.5 text-[10.5px] font-bold transition-colors',
+              currentPage === p
                 ? 'bg-olive text-white'
-                : 'border border-[#E2E8F0] bg-white text-[#475569] hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700',
+                : 'border border-[#E2E8F0] text-[#475569] hover:border-olive hover:text-olive dark:border-slate-600 dark:text-slate-200',
             ]"
           >
-            {{ page }}
+            {{ p }}
           </button>
 
           <button
             type="button"
-            :disabled="currentPage >= totalPages"
-            @click="currentPage++"
-            class="cursor-pointer rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
+            :disabled="currentPage >= totalPages || isLoading"
+            @click="goToPage(currentPage + 1)"
+            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] text-[#64748B] transition-colors hover:border-olive hover:text-olive dark:border-slate-600 dark:text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Next
+            <ChevronRight :size="13" />
           </button>
         </div>
       </div>

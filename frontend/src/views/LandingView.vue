@@ -28,6 +28,7 @@ import { AnimatePresence, motion } from 'motion-v'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTheme } from '../composables/useTheme'
+import parkflowLogo from '../assets/logo.svg'
 
 const router = useRouter()
 const { isDark, toggleTheme } = useTheme()
@@ -254,7 +255,7 @@ const steps = [
     note: 'Slot area ter-update otomatis',
     icon: QrCode,
     noteIcon: CheckCircle2,
-    photo: '../src/assets/cetak_karcis.jpg',
+    photo: '../src/assets/receipt_print.jpg',
   },
   {
     number: '02',
@@ -263,7 +264,7 @@ const steps = [
     note: 'Tarif per jam otomatis',
     icon: ScanBarcode,
     noteIcon: ReceiptText,
-    photo: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=75',
+    photo: '../src/assets/scan_keluar.jpg',
   },
   {
     number: '03',
@@ -272,7 +273,7 @@ const steps = [
     note: 'Log aktivitas tercatat',
     icon: ChartNoAxesCombined,
     noteIcon: Activity,
-    photo: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=700&q=75',
+    photo: '../src/assets/rekapitulasi.jpg',
   },
 ]
 
@@ -283,7 +284,7 @@ const roles = [
     items: ['Kelola User & Role', 'Tarif & Area Parkir', 'Data Kendaraan & Log'],
     button: 'Akses Kelola Sistem',
     icon: UserRound,
-    photo: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=75',
+    photo: '../src/assets/admin_sistem.jpg',
   },
   {
     title: 'Petugas',
@@ -291,7 +292,7 @@ const roles = [
     items: ['Catat Masuk & Cetak Barcode', 'Scan Keluar & Hitung Biaya', 'Riwayat & Cetak Struk'],
     button: 'Akses Operasional',
     icon: Users,
-    photo: 'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=700&q=75',
+    photo: '../src/assets/petugas.jpg',
   },
   {
     title: 'Owner',
@@ -299,7 +300,7 @@ const roles = [
     items: ['Ringkasan Pendapatan & Slot', 'Filter Tanggal, Area & Jenis', 'Breakdown & Cetak Laporan'],
     button: 'Akses Laporan',
     icon: FileText,
-    photo: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=700&q=75',
+    photo: '../src/assets/owner.jpg',
   },
 ]
 
@@ -309,14 +310,14 @@ const guides = [
     date: 'Panduan Lapangan',
     title: 'Mempercepat Antrean Masuk & Keluar dengan Code128',
     desc: 'Standar pencetakan karcis dan pemindaian barcode agar arus kendaraan tetap lancar saat jam sibuk.',
-    photo: 'https://images.unsplash.com/photo-1506521781763-4d35b44bc79c?auto=format&fit=crop&w=700&q=75',
+    photo: '../src/assets/antian.jpg',
   },
   {
     tag: 'Manajemen',
     date: 'Pengaturan Sistem',
     title: 'Mengatur Tarif & Kuota Slot Multi-Area Secara Presisi',
     desc: 'Sesuaikan kapasitas tiap zona parkir dan aturan tarif agar perhitungan biaya konsisten.',
-    photo: 'https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=700&q=75',
+    photo: '../src/assets/tarif.jpg',
   },
   {
     tag: 'Pelaporan',
@@ -359,8 +360,8 @@ const faqs = [
         ]"
       >
         <a href="#beranda" @click="selectNav('beranda')" class="flex items-center gap-2.5" aria-label="ParkFlow beranda">
-          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#50631D] text-white dark:bg-[#6D8729]">
-            <Car :size="18" />
+          <span class="flex h-8 w-8 items-center justify-center text-white">
+            <img :src="parkflowLogo" alt="ParkFlow" class="h-9 w-9" />
           </span>
           <span class="text-lg font-semibold tracking-tight">
             Park<span class="text-[#50631D] dark:text-[#A3C644]">Flow</span>
@@ -853,8 +854,8 @@ const faqs = [
     <footer class="mt-20 border-t border-[#E2E8F0] dark:border-slate-800">
       <div :class="[container, 'flex flex-col items-center justify-between gap-4 py-8 sm:flex-row']">
         <a href="#beranda" @click="selectNav('beranda')" class="flex items-center gap-2.5 text-sm font-semibold">
-          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#D5EC96] text-[#50631D] dark:bg-[#50631D]/35 dark:text-[#A3C644]">
-            <Car :size="15" />
+          <span class="flex h-7 w-7 items-center justify-center text-[#50631D] dark:text-[#A3C644]">
+            <img :src="parkflowLogo" alt="ParkFlow" class="h-9 w-9" />
           </span>
           ParkFlow System
         </a>

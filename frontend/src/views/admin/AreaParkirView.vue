@@ -1268,7 +1268,9 @@ const handleDeleteArea = async () => {
                 </span>
 
                 <div
-                  v-for="(otherArea, idx) in areaList.filter((a) => String(a.id_area) !== String(editingAreaId.value || ''))"
+                  v-for="(otherArea, idx) in areaList.filter(
+                    (a) => String(a.id_area) !== String(editingAreaId || '')
+                  )"
                   :key="`ref-pin-${otherArea.id_area}`"
                   :style="{
                     left: `${getAreaCoords(otherArea, idx).x}%`,

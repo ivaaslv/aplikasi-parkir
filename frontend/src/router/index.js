@@ -2,9 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import LandingView from '../views/LandingView.vue'
 import LoginView from '../views/LoginView.vue'
 import { clearAuthStorage } from '../services/api'
-import { useGlobalLoading } from '../composables/useGlobalLoading'
 
-const { startLoading, stopLoading } = useGlobalLoading()
+
 
 export const roleHomeMap = {
   admin: '/admin/dashboard',
@@ -142,13 +141,6 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  router.afterEach(() => {
-    stopLoading()
-  })
-
-  router.onError(() => {
-    stopLoading()
-  })
 
   if (to.meta?.title) {
     document.title = to.meta.title

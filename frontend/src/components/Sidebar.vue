@@ -19,6 +19,7 @@ import {
 } from 'lucide-vue-next'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import parkflowLogo from '../assets/logo.svg'
 
 const SIDEBAR_SCROLL_KEY = 'parkflow_sidebar_scroll_top'
 
@@ -227,8 +228,8 @@ onBeforeUnmount(() => {
           collapsed ? 'lg:justify-center' : 'gap-2.5',
         ]"
       >
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D5EC96] text-olive dark:bg-lime-900/50 dark:text-[#B5D85A]">
-          <Car :size="24" />
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center text-olive  dark:text-[#B5D85A]">
+          <img :src="parkflowLogo" alt="ParkFlow" class="h-9 w-9" />
         </span>
         <div v-if="!collapsed" class="min-w-0">
           <p class="truncate text-[13px] font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100">

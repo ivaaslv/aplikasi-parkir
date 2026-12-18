@@ -21,6 +21,7 @@ import api, { clearAuthStorage } from '../services/api'
 import { roleHomeMap } from '../router'
 import { useTheme } from '../composables/useTheme'
 import parkingHeroPhoto from '../assets/login-image.jpg'
+import parkflowLogo from '../assets/logo.svg'
 
 const REMEMBER_USERNAME_KEY = 'parkflow_remembered_username'
 
@@ -180,8 +181,8 @@ onBeforeUnmount(() => {
           <span>Kembali ke Beranda</span>
         </button>
 
-        <span class="hidden items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-[11px] font-medium text-[#64748B] dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-slate-300 sm:inline-flex">
-          <Car :size="13" class="text-olive dark:text-[#B5D85A]" />
+        <span class="hidden items-center gap-1.5 rounded-full border border-[#E2E8F0] px-3 py-1.5 text-[11px] font-medium text-[#64748B] dark:border-slate-700/80 dark:text-slate-300 sm:inline-flex">
+          <img :src="parkflowLogo" alt="ParkFlow" class="h-5 w-5" />
           ParkFlow
         </span>
       </div>
@@ -195,8 +196,8 @@ onBeforeUnmount(() => {
         >
           <div class="flex flex-col items-center text-center">
             <div class="relative mb-3.5">
-              <div class="flex h-14 w-14 items-center justify-center rounded-full bg-[#D5EC96] text-2xl font-extrabold text-olive shadow-2xs dark:bg-lime-900/50 dark:text-[#B5D85A]">
-                <Car :size="32" />
+              <div class="flex h-14 w-14 items-center justify-center text-2xl font-extrabold text-olive shadow-2xs dark:text-[#B5D85A]">
+                <img :src="parkflowLogo" alt="ParkFlow" class="h-16 w-16" />
               </div>
             </div>
 

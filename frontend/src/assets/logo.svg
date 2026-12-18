@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="ParkFlow Adaptive Logo">
+  <style>
+    .p-body { fill: #50631D; }
+    .p-arrow { fill: #84A92C; }
+    @media (prefers-color-scheme: dark) {
+      .p-body { fill: #D5EC96; }
+      .p-arrow { fill: #94B83D; }
+    }
+  </style>
+  <path class="p-body" d="M28 18H68C90.0914 18 106 32.1639 106 51.5C106 70.8361 90.0914 85 68 85H48V104H28V18ZM48 36V67H67C78.598 67 86 60.4525 86 51.5C86 42.5475 78.598 36 67 36H48Z" />
+  <path class="p-arrow" d="M24 89C34 73 46 60 63 50L57 40L82 40L72 63L67 55C54 63 45 73 37 89H24Z" />
+</svg>
